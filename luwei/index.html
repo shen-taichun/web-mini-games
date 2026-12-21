@@ -1294,7 +1294,7 @@
       <p id="report-progress" class="section-sub"></p>
       <div id="report-cards" class="report-cards"></div>
       <h3>我的成就徽章</h3><div id="report-badges" class="report-badges"></div>
-      <div class="mission-actions"><button class="btn btn-primary" id="export-png" type="button" onclick="exportPNG()">儲存 PNG 成果卡</button><button class="btn-pill-sm" id="export-json" type="button" onclick="exportJSON()">下載 JSON 學習紀錄</button></div>
+      <div class="mission-actions"><button class="btn btn-primary" id="export-png" type="button" onclick="exportPNG()">儲存橫式 PNG 成果卡</button><button class="btn-pill-sm" id="export-json" type="button" onclick="exportJSON()">下載 JSON 學習紀錄</button></div>
       <p id="report-status" class="section-sub" role="status" aria-live="polite"></p>
       <p class="section-sub">僅記錄虛構角色及配餐選擇；數值為教學估算，星級不是個人健康評定。</p>
     </section>
@@ -2685,28 +2685,66 @@
     function wrapCanvas(ctx,text,width){let lines=[],line='';for(const ch of text){if(ctx.measureText(line+ch).width>width&&line){lines.push(line);line=ch;}else line+=ch;}if(line)lines.push(line);return lines;}
     async function exportPNG(){
       if(!state.finals.every(Boolean))return;
-      const status=document.getElementById('report-status');status.textContent='正在產生圖片…';
+      const status=document.getElementById('report-status');status.textContent='正在產生橫式圖片…';
       try{
-        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),width=1050,margin=56,font=' "Noto Sans TC", "Microsoft JhengHei", sans-serif';
-        canvas.width=width;ctx.font='24px'+font;const cards=state.finals.map(f=>{
-          const lines=[foodList(f.selection),'湯底：'+getBrothById(f.selection.broth).name+'；配料：'+toppingList(f.selection),nutrientLine(f.nutrients)];
-          if(f.roleFeedback)lines.push(f.roleFeedback);
-          if(f.initial)lines.push('調整前：'+foodList(f.initial.selection)+'；'+getBrothById(f.initial.selection.broth).name+'；'+toppingList(f.initial.selection),nutrientLine(f.initial.nutrients),'調整：'+f.changes.join('、'));
-          return {f,lines:lines.flatMap(t=>wrapCanvas(ctx,t,680))};
-        });
-        const badgeLines=wrapCanvas(ctx,ACHIEVEMENTS.filter(b=>state.unlockedBadges.includes(b.id)).map(b=>'★ '+b.name).join('　')||'尚未收集徽章',width-2*margin);
-        canvas.height=220+cards.reduce((h,c)=>h+Math.max(210,100+c.lines.length*33)+20,0)+badgeLines.length*34+115;
-        ctx.fillStyle='#F4ECDC';ctx.fillRect(0,0,width,canvas.height);ctx.fillStyle='#1f6f6b';ctx.font='bold 42px'+font;ctx.fillText('我的滷味探索成果',margin,76);ctx.fillStyle='#55524a';ctx.font='24px'+font;ctx.fillText('3 / 3 階段完成　｜　'+state.unlockedBadges.length+' / 8 成就徽章',margin,125);
-        let y=158;
-        for(const card of cards){const h=Math.max(210,100+card.lines.length*33);ctx.fillStyle='#FBF6EA';ctx.fillRect(margin,y,width-margin*2,h);ctx.strokeStyle='#d9cdb3';ctx.strokeRect(margin,y,width-margin*2,h);ctx.fillStyle='#1f6f6b';ctx.font='bold 29px'+font;ctx.fillText(finalName(card.f),margin+22,y+42);ctx.font='22px'+font;ctx.fillStyle='#a87710';ctx.fillText(card.f.stars.toFixed(1)+' ★'+(card.f.choice==='snack'?'（正餐組成參考）':''),margin+22,y+74);
-          ctx.font='24px'+font;ctx.fillStyle='#2b2a26';card.lines.forEach((l,i)=>ctx.fillText(l,margin+22,y+108+i*33));
-          // Original bowl diagram, resolved CSS tokens for self-contained SVG image.
-          const colors=getComputedStyle(document.documentElement);let svg=bowlMarkup(card.f.selection).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\((--[\w-]+)\)/g,(_,key)=>colors.getPropertyValue(key).trim()||'#555');
-          let u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=u;});ctx.drawImage(img,width-margin-218,y+42,205,141);}catch(e){}finally{URL.revokeObjectURL(u);}
-          y+=h+20;
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),width=1920,height=1280,margin=48,gap=22,cardWidth=(width-2*margin-2*gap)/3,cardTop=143,cardBottom=1063,font=' "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        canvas.width=width; canvas.height=height;
+        const compactFood=s=>Object.entries(s.cart).map(([id,q])=>getFoodById(id).name+' ×'+q).join('、')||'無';
+        const compactNutrients=n=>[`熱量 ${n.kcal} kcal · 蛋白質 ${n.protein} g · 纖維 ${n.fiber} g`,`鈉 ${n.sodium} mg · 油脂 ${n.fat} g`];
+        const color='#1f6f6b',ink='#2b2a26',muted='#55524a';
+        function text(t,x,y,size=24,fill=ink,bold=false){ctx.fillStyle=fill;ctx.font=(bold?'bold ':'')+size+'px'+font;ctx.fillText(t,x,y);}
+        function box(x,y,w,h,fill,stroke='#d9cdb3'){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);}
+        ctx.fillStyle='#F4ECDC';ctx.fillRect(0,0,width,height);
+        text('我的滷味探索成果',margin,79,49,color,true);
+        text('拼拼我的滷味｜營養星級大挑戰',margin,119,24,muted);
+        ctx.font='bold 28px'+font;
+        const progress='3 / 3 階段完成　｜　'+state.unlockedBadges.length+' / 8 成就徽章';
+        text(progress,width-margin-ctx.measureText(progress).width,80,28,color,true);
+        const colors=getComputedStyle(document.documentElement);
+        for(let i=0;i<state.finals.length;i++){
+          const f=state.finals[i],x=margin+i*(cardWidth+gap),left=x+25,limit=cardWidth-50;
+          box(x,cardTop,cardWidth,cardBottom-cardTop,'#FBF6EA');
+          text('0'+(i+1)+'  '+STAGES[i],left,cardTop+48,35,color,true);
+          const subtitle=i===1?ROLES[f.choice].name:i===2?ADJUSTMENTS[f.choice].name:'從空碗開始，自由搭配';
+          text(subtitle,left,cardTop+84,24,muted);
+          let svg=bowlMarkup(f.selection).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\((--[\w-]+)\)/g,(_,key)=>colors.getPropertyValue(key).trim()||'#555');
+          let url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+          try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});ctx.drawImage(img,x+(cardWidth-245)/2,cardTop+92,245,168);}catch(e){}finally{URL.revokeObjectURL(url);}
+          const starText=f.stars.toFixed(1)+' ★'+(f.choice==='snack'?'（正餐組成參考）':'');
+          text(starText,left,cardTop+273,27,'#936a20',true);
+          ctx.strokeStyle='#d9cdb3';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,cardTop+289);ctx.lineTo(x+cardWidth-25,cardTop+289);ctx.stroke();
+          const groups=[
+            {label:'最終食材（×份數）',body:[compactFood(f.selection)]},
+            {label:'湯底與配料',body:[getBrothById(f.selection.broth).name,'配料：'+toppingList(f.selection)]},
+            {label:'營養估算',body:compactNutrients(f.nutrients)}
+          ];
+          if(f.roleFeedback)groups.push({label:'角色需求回饋',body:[f.roleFeedback]});
+          if(f.initial)groups.push({label:'原始餐點（調整前）',body:[compactFood(f.initial.selection),getBrothById(f.initial.selection.broth).name,'配料：'+toppingList(f.initial.selection),...compactNutrients(f.initial.nutrients)]});
+          if(f.initial)groups.push({label:'代換與調整',body:[f.changes.join('、')||'無']});
+          const bodyTop=cardTop+310,bodyBottom=cardBottom-22;
+          function layout(size,includeChanges){
+            ctx.font=size+'px'+font;
+            const source=includeChanges?groups:groups.filter(g=>g.label!=='代換與調整').concat(f.initial?[{label:'代換與調整',body:[`已調整 ${f.changes.length} 項；完整明細見 JSON。`]}]:[]);
+            const blocks=source.map(g=>({label:g.label,lines:g.body.flatMap(t=>wrapCanvas(ctx,t,limit))}));
+            const lineHeight=Math.ceil(size*1.35),sectionGap=12,labelHeight=size+6;
+            return {blocks,size,lineHeight,sectionGap,labelHeight,total:blocks.reduce((v,b)=>v+labelHeight+b.lines.length*lineHeight+sectionGap,0)};
+          }
+          let fit=layout(24,true);
+          // Keep all final foods, nutrition and original meal. For lengthy adjustments, the JSON retains details.
+          if(fit.total>bodyBottom-bodyTop&&f.initial)fit=layout(24,false);
+          for(let size=23;fit.total>bodyBottom-bodyTop&&size>=17;size--)fit=layout(size,!f.initial);
+          if(fit.total>bodyBottom-bodyTop)throw Error('Result content exceeds layout');
+          let y=bodyTop;
+          for(const b of fit.blocks){text(b.label,left,y+fit.size,fit.size,color,true);y+=fit.labelHeight;
+            for(const l of b.lines){text(l,left,y+fit.size,fit.size,ink);y+=fit.lineHeight;}y+=fit.sectionGap;}
         }
-        ctx.fillStyle='#1f6f6b';ctx.font='bold 30px'+font;ctx.fillText('我的成就徽章',margin,y+36);ctx.font='24px'+font;ctx.fillStyle='#2b2a26';badgeLines.forEach((l,i)=>ctx.fillText(l,margin,y+75+i*34));ctx.font='18px'+font;ctx.fillStyle='#55524a';ctx.fillText('教學模擬數值；實際依食材及調味而異。星級非個人健康評定。',margin,canvas.height-34);
-        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG encoding failed');downloadBlob(blob,'滷味探索成果.png');status.textContent='已產生 PNG 圖片。';
+        text('成就徽章',margin,1112,32,color,true);
+        const badges=ACHIEVEMENTS.filter(b=>state.unlockedBadges.includes(b.id));
+        const badgeWidth=(width-2*margin-3*16)/4;
+        badges.forEach((b,i)=>{const bx=margin+(i%4)*(badgeWidth+16),by=1130+Math.floor(i/4)*48;box(bx,by,badgeWidth,38,'#E4EFE7','#C1D5C8');text('★ '+b.name,bx+14,by+27,23,color,true);});
+        if(!badges.length)text('尚未收集徽章',margin,1160,24,muted);
+        text('教學模擬數值，實際依食材及調味而異。星級非個人健康評定。',margin,1257,20,muted);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG encoding failed');downloadBlob(blob,'滷味探索成果_橫式.png');status.textContent='已產生橫式 PNG 圖片（1920 × 1280）。';
       }catch(e){status.textContent='圖片匯出未成功，可使用瀏覽器截圖保存成果頁，或下載 JSON。';}
     }
     function restartAll(){
@@ -2732,4 +2770,5 @@
   </script>
 </body>
 </html>
+
 
