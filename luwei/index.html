@@ -995,6 +995,36 @@
     [data-lucide="check-circle-2"]::before { content: "✓"; }
     [data-lucide="alert-triangle"]::before { content: "！"; }
     .learning-note { margin: 12px 0 0; line-height: 1.6; font-size: var(--label-size); }
+    [hidden] { display: none !important; }
+    .mission-panel { border: 2px solid var(--outline); border-radius: 16px; background: var(--surface-container-low); padding: 18px; display: grid; gap: 12px; }
+    .mission-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .mission-heading h2 { margin:0; font-size:clamp(19px,2.3vw,26px); }
+    .mission-heading span { font-weight:700; color:var(--primary); }
+    .mission-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .mission-tab,.mission-choice { font:inherit; color:var(--on-surface); text-align:left; padding:12px; border:1.5px solid var(--outline); background:var(--background); border-radius:10px; cursor:pointer; }
+    .mission-tab strong,.mission-choice strong { display:block; font-size:15px; }
+    .mission-tab small,.mission-choice small { display:block; margin-top:4px; font-size:12px; line-height:1.5; }
+    .mission-tab[aria-pressed="true"], .mission-choice[aria-pressed="true"] { background:var(--primary-container); border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
+    .mission-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0; }
+    .mission-detail p,.mission-panel p { margin:0; }
+    .mission-detail { display:grid; gap:8px; }
+    .mission-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .mission-actions button { min-height:42px; }
+    .role-feedback,.adjust-compare { border:1px solid var(--outline-variant); background:var(--primary-container); border-radius:10px; padding:12px; line-height:1.6; font-size:var(--label-size); }
+    .adjust-compare { background:var(--surface-container-low); }
+    .compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .compare-grid section { min-width:0; padding:8px; border:1px solid var(--outline-variant); border-radius:8px; overflow-wrap:anywhere; }
+    .compare-grid p { margin:5px 0; }
+    .report-section { scroll-margin-top:12px; }
+    .report-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    .report-card { padding:12px; background:var(--background); border:1.5px solid var(--outline); border-radius:12px; min-width:0; overflow-wrap:anywhere; }
+    .report-card h3 { margin:0 0 6px; font-size:17px; }
+    .report-card svg { width:100%; height:auto; max-height:165px; }
+    .report-card p { font-size:13px; line-height:1.6; margin:5px 0; }
+    .report-badges { display:flex; flex-wrap:wrap; gap:8px; }
+    .report-badges span { border:1px solid var(--outline-variant); background:var(--primary-container); padding:6px 10px; border-radius:20px; }
+    @media(max-width:800px) { .mission-options{grid-template-columns:repeat(2,minmax(0,1fr));} .report-cards{grid-template-columns:1fr;} }
+    @media(max-width:480px) { .mission-tabs{grid-template-columns:1fr;} .mission-tab{padding:9px;} .mission-options{grid-template-columns:1fr 1fr;} .mission-choice{padding:8px;} .compare-grid{grid-template-columns:1fr;} }
   </style>
 </head>
 <body>
@@ -1008,13 +1038,17 @@
           自由夾取食材、挑一款喜歡的滷汁，即時看你的滷味碗拿到幾顆星！找出蔬菜、主食與豆魚蛋肉，探索滷汁、加工方式與味道的差異。星級是搭配練習，不是飲食好壞的判決。
         </p>
       </div>
-      <div class="quest-bar" role="group" aria-label="快速挑戰關卡">
-        <span class="quest-label">挑戰開局：</span>
-        <button type="button" class="btn-pill-sm is-active" id="preset-classic" onclick="loadPreset('classic', this)">夜市人氣入門</button>
-        <button type="button" class="btn-pill-sm" id="preset-sinful" onclick="loadPreset('sinful', this)">重口味人氣組合</button>
-        <button type="button" class="btn-pill-sm" id="preset-muscle" onclick="loadPreset('muscle', this)">蛋白質補給挑戰</button>
-        <button type="button" class="btn-pill-sm" id="preset-light" onclick="loadPreset('light', this)">均衡營養挑戰</button>
-        <button type="button" class="btn-pill-sm" id="preset-empty" onclick="clearBowl(this)">從空碗自己夾</button>
+      <div class="mission-panel">
+        <div class="mission-heading"><h2>我的三階段探索</h2><span id="mission-progress" aria-live="polite">0 / 3 已確認</span></div>
+        <div id="mission-tabs" class="mission-tabs" role="group" aria-label="選擇探索階段"></div>
+        <div id="mission-detail" class="mission-detail"></div>
+        <div class="mission-actions">
+          <button id="confirm-top" class="btn btn-primary" type="button" onclick="confirmStage()">確認本階段最終選擇</button>
+          <button id="next-stage" class="btn-pill-sm" type="button" onclick="goNext()">下一階段</button>
+          <button id="report-top" class="btn-pill-sm" type="button" onclick="openReport()">查看探索成果</button>
+          <button class="btn-pill-sm" type="button" onclick="restartAll()">重新開始探索</button>
+        </div>
+        <p id="mission-status" class="section-sub" role="status" aria-live="polite"></p>
       </div>
     </header>
 
@@ -1094,7 +1128,7 @@
             </div>
           </div>
 
-          <div id="combo-tags" class="combo-tags"></div>
+          <div id="combo-tags" class="combo-tags"></div><div id="role-feedback" class="role-feedback" hidden></div><div id="adjust-compare" class="adjust-compare" hidden></div>
           <p class="learning-note">星級只練習搭配：蔬菜、主食、豆魚蛋肉及調味各 25 分。不因熱量或吃得多扣分；份量請依活動量、飢飽感與身體需求調整。</p>
           <p class="learning-note">滷味碗不是完整六大類餐盤，水果、乳品與堅果種子也可在其他餐點補充。</p>
 
@@ -1178,12 +1212,13 @@
           <div class="verdict-actions">
             <button type="button" id="save-bowl-btn" class="btn btn-primary" onclick="saveCurrentBowl()">
               <i data-lucide="bookmark-check" aria-hidden="true"></i>
-              <span>登記這碗成績單</span>
+              <span>登記試配餐點</span>
             </button>
             <button type="button" id="reset-bowl-btn" class="btn btn-tertiary" onclick="clearBowl(this)">
               <i data-lucide="rotate-ccw" aria-hidden="true"></i>
-              <span>清空重夾</span>
+              <span id="reset-label">清空重夾</span>
             </button>
+            <button type="button" id="confirm-bottom" class="btn btn-primary" onclick="confirmStage()">確認最終選擇</button>
             <span id="action-status" class="inline-status" role="status"></span>
           </div>
         </section>
@@ -1195,7 +1230,7 @@
       <div style="display: grid; gap: var(--space-md); align-content: start;">
         <div>
           <h2 class="section-title" style="font-size: var(--headline-size);">滷味玩家<em>成就</em>圖鑑</h2>
-          <p class="section-sub">嘗試不同搭配或達成滿星條件即可點亮徽章（已解鎖 <span id="badge-count">0</span> / 6）</p>
+          <p class="section-sub">嘗試不同搭配或達成滿星條件即可點亮徽章（已解鎖 <span id="badge-count">0</span> / 8）</p>
         </div>
         <div id="badges-grid" class="badges-grid"></div>
 
@@ -1254,6 +1289,15 @@
       </div>
     </section>
 
+    <section id="report-section" class="mission-panel report-section" hidden aria-labelledby="report-title">
+      <div class="mission-heading"><h2 id="report-title">我的營養探索成果</h2><button class="btn-pill-sm" type="button" onclick="closeReport()">返回遊戲</button></div>
+      <p id="report-progress" class="section-sub"></p>
+      <div id="report-cards" class="report-cards"></div>
+      <h3>我的成就徽章</h3><div id="report-badges" class="report-badges"></div>
+      <div class="mission-actions"><button class="btn btn-primary" id="export-png" type="button" onclick="exportPNG()">儲存 PNG 成果卡</button><button class="btn-pill-sm" id="export-json" type="button" onclick="exportJSON()">下載 JSON 學習紀錄</button></div>
+      <p id="report-status" class="section-sub" role="status" aria-live="polite"></p>
+      <p class="section-sub">僅記錄虛構角色及配餐選擇；數值為教學估算，星級不是個人健康評定。</p>
+    </section>
     <footer class="source-footer">
       <span>營養數值沿用原始遊戲的示例估算，尚未逐項驗證；實際值會隨品牌、份量及烹調而異。星級為課堂自訂規則，不是官方營養評分。<br>參考：<a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&amp;pid=18127" target="_blank" rel="noopener noreferrer">國民健康署「我的餐盤」均衡飲食原則</a>。紀錄僅保存在本機瀏覽器，不會傳給老師或雲端。</span>
       <span>拼拼我的滷味｜互動式飲食教育工具</span>
@@ -1739,7 +1783,9 @@
       { id: `protein_pro`, name: `蛋白質探索家`, desc: `搭配兩種不同的豆蛋肉食材` },
       { id: `trap_free`, name: `多樣搭配達人`, desc: `選擇五種不同食材，包含蔬菜、主食及豆蛋肉` },
       { id: `sodium_alert`, name: `調味觀察家`, desc: `登記兩碗使用不同湯底的滷味，觀察營養差異` },
-      { id: `collector`, name: `滷味圖鑑收藏家`, desc: `累積登記 3 碗以上滷味成績單` }
+      { id: `collector`, name: `滷味圖鑑收藏家`, desc: `累積登記 3 碗以上滷味成績單` },
+      { id: `role_reader`, name: `身體需求解讀家`, desc: `確認一項角色配餐任務` },
+      { id: `exchange_master`, name: `食物代換達人`, desc: `五星代換挑戰中更換同類食材，且維持五星` }
     ];
 
     const PRESETS = {
@@ -1771,9 +1817,9 @@
 
     // App State
     let state = {
-      cart: { cabbage: 1, noodle_prince: 1, tofu_baiye: 1, egg: 1 },
-      broth: `classic`,
-      toppings: [`scallion`, `pickled`],
+      cart: {},
+      broth: `herbal_light`,
+      toppings: [],
       category: `all`,
       search: ``,
       lightFilter: `all`,
@@ -1935,8 +1981,8 @@
     }
 
     // Dynamic Bowl SVG Illustration
-    function renderBowlSvg(evalResult) {
-      const svg = document.getElementById(`luwei-bowl-svg`);
+    function renderBowlSvg(evalResult, target) {
+      const svg = target || document.getElementById(`luwei-bowl-svg`);
       if (!svg) return;
       const broth = getBrothById(state.broth);
       const brothVar = `var(${broth.brothToken})`;
@@ -2116,6 +2162,11 @@
 
     function renderVerdict() {
       const res = computeEvaluation();
+      const snackMode = state.stage === 1 && state.role === 'snack';
+      if (snackMode && !res.empty) {
+        res.goods = [`這是晚餐前的點心，不需要湊成完整正餐。營養數字供觀察，沒有固定熱量目標。`];
+        res.warns = []; res.swaps = [];
+      }
       const countEl = document.getElementById(`total-item-count`);
       if (countEl) countEl.textContent = String(res.totalItems);
 
@@ -2232,7 +2283,8 @@
 
       checkAchievements(res);
       renderBadges();
-      if (window.lucide) window.lucide.createIcons();
+      renderMissionFeedback(res);
+      renderMissionActions();
     }
 
     function setDim(key, val) {
@@ -2285,7 +2337,7 @@
         list.innerHTML = `
           <div class="empty-state">
             <p style="margin: 0; font-weight: 700;">尚未登記任何滷味成績單</p>
-            <p style="margin: 0; font-size: var(--label-size);">完成你的搭配後，按下「登記這碗成績單」就能存進這裡比較不同搭配！</p>
+            <p style="margin: 0; font-size: var(--label-size);">「登記試配餐點」可保留探索中的餐點；「確認最終選擇」會記入三階段成果。</p>
           </div>
         `;
         return;
@@ -2339,6 +2391,7 @@
     }
 
     function changeQty(id, delta) {
+      if (!validStageChoice()) { missionMessage(`請先選擇任務。`); return; }
       const curr = state.cart[id] || 0;
       const next = Math.max(0, Math.min(4, curr + delta));
       if (next === 0) delete state.cart[id];
@@ -2350,6 +2403,7 @@
     }
 
     function selectBroth(id) {
+      if (!validStageChoice()) { missionMessage(`請先選擇任務。`); return; }
       state.broth = id;
       clearPresetHighlights();
       renderSeasonings();
@@ -2358,6 +2412,7 @@
     }
 
     function toggleTopping(id) {
+      if (!validStageChoice()) { missionMessage(`請先選擇任務。`); return; }
       const idx = state.toppings.indexOf(id);
       if (idx === -1) state.toppings.push(id);
       else state.toppings.splice(idx, 1);
@@ -2368,6 +2423,7 @@
     }
 
     function applySwap(idx) {
+      if (!validStageChoice()) { missionMessage(`請先選擇任務。`); return; }
       const swaps = window.__currentSwaps || [];
       const sw = swaps[idx];
       if (!sw) return;
@@ -2401,30 +2457,14 @@
       });
     }
 
-    function loadPreset(key, btn) {
-      const preset = PRESETS[key];
-      if (!preset) return;
-      state.cart = Object.assign({}, preset.cart);
-      state.broth = preset.broth;
-      state.toppings = preset.toppings.slice();
-      clearPresetHighlights();
-      if (btn) btn.classList.add(`is-active`);
-      showStatus(`已載入「${preset.label}」`);
-      renderIngredients();
-      renderSeasonings();
-      renderVerdict();
-      persistState();
-    }
-
     function clearBowl(btn) {
-      state.cart = {};
-      state.broth = `herbal_light`;
-      state.toppings = [];
+      if (!validStageChoice()) { missionMessage(`請先選擇任務。`); return; }
+      Object.assign(state, state.stage === 2 && state.adjustment ? adjustmentInitial(state.adjustment) : emptySelection());
       clearPresetHighlights();
       const emptyBtn = document.getElementById(`preset-empty`);
       if (emptyBtn) emptyBtn.classList.add(`is-active`);
       if (btn && btn.id === `reset-bowl-btn`) {
-        showStatus(`已清空滷味碗，請重新夾取`);
+        showStatus(state.stage === 2 ? `已恢復原始餐點` : `已清空滷味碗，請重新夾取`);
       }
       renderIngredients();
       renderSeasonings();
@@ -2433,6 +2473,7 @@
     }
 
     function saveCurrentBowl() {
+      if (!validStageChoice()) { missionMessage(`請先選擇任務。`); return; }
       const res = computeEvaluation();
       if (res.empty) return;
 
@@ -2464,7 +2505,7 @@
 
     function loadHistoryBowl(idx) {
       const rec = state.history[idx];
-      if (!rec) return;
+      if (!rec || !validStageChoice()) return;
       state.cart = Object.assign({}, rec.cart);
       state.broth = rec.broth;
       state.toppings = rec.toppings.slice();
@@ -2508,46 +2549,187 @@
       }, 3000);
     }
 
-    const STORAGE_KEY = `luwei-nutrition-v2`;
+    const STORAGE_KEY = 'luwei-nutrition-v3';
+    const STAGES = ['自由配餐','角色任務','飲食調整'];
+    const ROLES = {
+      athlete:{name:'球場熱血王',situation:'籃球練習結束，流了不少汗，很餓，準備吃晚餐。'},
+      study:{name:'補習馬拉松',situation:'放學後直接去補習，晚上九點才回家，現在要先吃晚餐。'},
+      snack:{name:'放學小食客',situation:'放學後有點餓，一小時後回家吃晚餐，想先吃點心。'},
+      selective:{name:'挑食美食家',situation:'喜歡麵、貢丸和豆干，不太喜歡葉菜，今天想試著吃得多元。'}
+    };
+    const ADJUSTMENTS = {
+      classic:{name:'夜市人氣餐',task:'增加食物多樣性，觀察食材搭配的差異。',preset:'classic'},
+      salty:{name:'重口味大挑戰',task:'比較不同滷汁與配料，觀察鈉和油脂。',preset:'sinful'},
+      energy:{name:'能量補給任務',task:'這份正餐沒有主食，試著補上能量來源。'},
+      exchange:{name:'五星代換挑戰',task:'更換至少一種同類食材，練習保持均衡與五星。',preset:'light'}
+    };
+    Object.assign(state,{stage:0,role:'',adjustment:'',drafts:[null,null,null],finals:[null,null,null]});
+    function emptySelection(){return {cart:{},broth:'herbal_light',toppings:[]};}
     function cleanSelection(input) {
-      const cart = {};
-      for (const food of FOODS) {
-        const qty = Number(input?.cart?.[food.id]);
-        if (Number.isInteger(qty) && qty > 0 && qty <= 4) cart[food.id] = qty;
+      const cart={};
+      for(const f of FOODS){const q=Number(input?.cart?.[f.id]);if(Number.isInteger(q)&&q>0&&q<=4)cart[f.id]=q;}
+      return {cart,broth:BROTHS.some(b=>b.id===input?.broth)?input.broth:BROTHS[0].id,toppings:TOPPINGS.filter(t=>Array.isArray(input?.toppings)&&input.toppings.includes(t.id)).map(t=>t.id)};
+    }
+    function adjustmentInitial(key){
+      if(key==='energy')return cleanSelection({cart:{cabbage:1,woodear:1,egg:1,tofu_firm:1},broth:'herbal_light',toppings:['scallion']});
+      return cleanSelection(PRESETS[ADJUSTMENTS[key]?.preset] || {});
+    }
+    function selectedKey(i=state.stage){return i===1?state.role:i===2?state.adjustment:'';}
+    function validStageChoice(){return state.stage===0 || (state.stage===1?Object.hasOwn(ROLES,state.role):Object.hasOwn(ADJUSTMENTS,state.adjustment));}
+    function selectionKey(s){return JSON.stringify(cleanSelection(s));}
+    function missionMessage(msg){const el=document.getElementById('mission-status');if(el)el.textContent=msg;showStatus(msg);}
+    function saveDraft(){state.drafts[state.stage]={...cleanSelection(state),choice:selectedKey()};}
+    function changeStage(i){
+      if(!Number.isInteger(i)||i<0||i>2)return;
+      if(i!==state.stage){saveDraft();state.stage=i;const d=state.drafts[i];if(i===1)state.role=d?.choice||'';if(i===2)state.adjustment=d?.choice||'';Object.assign(state,d?cleanSelection(d):emptySelection());}
+      resetSearchFilters();refresh();missionMessage('');document.querySelector('.mission-panel')?.scrollIntoView({block:'start',behavior:'smooth'});
+    }
+    function chooseMission(key){
+      const choices=state.stage===1?ROLES:ADJUSTMENTS;
+      if(state.stage===0||!Object.hasOwn(choices,key)||key===selectedKey())return;
+      if(selectedKey() && Object.keys(state.cart).length && !confirm('更換任務會重設這一階段目前的試配餐點，已確認的成果仍會保留。確定更換？'))return;
+      if(state.stage===1){state.role=key;Object.assign(state,emptySelection());}
+      else{state.adjustment=key;Object.assign(state,adjustmentInitial(key));}
+      resetSearchFilters();refresh();missionMessage('已選擇任務，可以開始配餐。');
+    }
+    function refresh(){renderMission();renderIngredients();renderSeasonings();renderVerdict();renderHistory();persistState();}
+    function currentMatchesFinal(){const f=state.finals[state.stage];return !!f&&f.choice===selectedKey()&&selectionKey(f.selection)===selectionKey(state);}
+    function renderMission(){
+      const tabs=document.getElementById('mission-tabs'),detail=document.getElementById('mission-detail');
+      if(!tabs||!detail)return;
+      tabs.innerHTML=STAGES.map((n,i)=>`<button class="mission-tab" type="button" aria-pressed="${state.stage===i}" onclick="changeStage(${i})"><strong>${i+1}. ${n}</strong><small>${state.finals[i]?'✓ 已確認':i===state.stage?'進行中':'尚未確認'}</small></button>`).join('');
+      if(state.stage===0)detail.innerHTML='<p><strong>從空碗自己夾。</strong> 選擇你想吃的食材和調味，觀察營養組成，確認最終選擇。</p>';
+      else{
+        const opts=state.stage===1?ROLES:ADJUSTMENTS;
+        detail.innerHTML=`<p><strong>${state.stage===1?'選一個角色，從空碗開始配餐。':'選一項飲食調整任務，從預設餐點出發。'}</strong> 不必五星才能完成。</p><div class="mission-options">${Object.entries(opts).map(([k,v])=>`<button class="mission-choice" type="button" aria-pressed="${selectedKey()===k}" onclick="chooseMission('${k}')"><strong>${v.name}</strong><small>${v.situation||v.task}</small></button>`).join('')}</div>`;
       }
-      return {cart, broth: BROTHS.some(b => b.id === input?.broth) ? input.broth : BROTHS[0].id,
-        toppings: TOPPINGS.filter(t => Array.isArray(input?.toppings) && input.toppings.includes(t.id)).map(t => t.id)};
+      renderMissionActions();
     }
-    function persistState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({cart:state.cart, broth:state.broth,
-        toppings:state.toppings, history:state.history, unlockedBadges:state.unlockedBadges})); return true; }
-      catch (e) { return false; }
+    function renderMissionActions(){
+      const done=state.finals.filter(Boolean).length,ready=validStageChoice()&&Object.keys(state.cart).length>0;
+      const progress=document.getElementById('mission-progress');if(progress)progress.textContent=done+' / 3 已確認';
+      for(const id of ['confirm-top','confirm-bottom']){const el=document.getElementById(id);if(el){el.disabled=!ready;el.textContent=currentMatchesFinal()?'✓ 已確認最終選擇':'確認'+(state.finals[state.stage]?'更新':'本階段')+'最終選擇';}}
+      const nxt=document.getElementById('next-stage');if(nxt){nxt.textContent=state.stage===2?'查看探索成果':'下一階段';nxt.disabled=!state.finals[state.stage];}
+      const report=document.getElementById('report-top');if(report)report.textContent=done===3?'查看完整成果':'查看探索成果（'+done+'/3）';
+      const reset=document.getElementById('reset-label');if(reset)reset.textContent=state.stage===2?'恢復原始餐點':'清空重夾';
+      const save=document.getElementById('save-bowl-btn');if(save)save.disabled=!ready;
+      if(!document.getElementById('report-section')?.hidden)renderReport();
     }
-    function restoreState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (!saved || typeof saved !== 'object') return;
-        const selection = cleanSelection(saved);
-        state.unlockedBadges = ACHIEVEMENTS.filter(b => Array.isArray(saved.unlockedBadges) && saved.unlockedBadges.includes(b.id)).map(b => b.id);
-        state.history = (Array.isArray(saved.history) ? saved.history.slice(0,8) : []).map(raw => {
-          const snapshot = cleanSelection(raw);
-          Object.assign(state, snapshot);
-          const res = computeEvaluation();
-          if (res.empty) return null;
-          const names = Object.entries(snapshot.cart).map(([id,qty]) => getFoodById(id).name + (qty > 1 ? '×'+qty : ''));
-          return {...snapshot, stars:res.stars, title:res.title, kcal:res.kcal, sodium:res.sodium, summary:names.length > 4 ? names.slice(0,4).join('、') + `等 ${names.length} 樣` : names.join('、')};
-        }).filter(Boolean);
-        Object.assign(state, selection);
-        clearPresetHighlights();
-      } catch(e) {}
+    function roleFeedback(key,selection){
+      const foods=Object.keys(selection.cart).map(getFoodById).filter(Boolean);
+      const veg=foods.filter(f=>f.isVeg).length,carb=foods.some(f=>f.isCarb),pro=foods.some(f=>f.category==='protein'||['meatball','sausage','tempura','crystal'].includes(f.id));
+      if(!foods.length)return '開始選擇食材後，這裡會出現角色需求回饋。';
+      if(key==='snack')return '這是晚餐前的點心，不需湊齊完整正餐。考量當下的飢餓感與稍後晚餐安排；星級僅供正餐組成參考，不是點心的合格分數。';
+      if(key==='selective')return veg>=2?'你找到了不同蔬菜或菇類的搭配！不喜歡的食材可以用自己願意嘗試的同類食材替換。':'可以試試自己願意吃的蔬菜或菇類，例如木耳、玉米筍或海帶，不必勉強選不喜歡的食物。';
+      let missing=[];if(!carb)missing.push('主食能量');if(!pro)missing.push('蛋白質食材');if(!veg)missing.push('蔬菜菇類');
+      const context=key==='athlete'?'運動後需要補充能量與水分，份量依飢餓感及活動需求調整。':'接下來還要長時間學習，依飢餓感準備足夠的晚餐。';
+      return (missing.length?'這碗還可考慮搭配'+missing.join('、')+'。':'已搭配主食、蛋白質與蔬菜。')+context;
     }
-    function initApp() {
-      restoreState();
-      renderIngredients(); renderSeasonings(); renderVerdict(); renderHistory();
-      if (!persistState()) showStatus(`瀏覽器不允許本機儲存，本次可玩但重新整理後可能遺失紀錄。`);
+    function evaluateSelection(selection){const previous=cleanSelection(state);try{Object.assign(state,cleanSelection(selection));return computeEvaluation();}finally{Object.assign(state,previous);}}
+    function foodList(s){return Object.entries(s.cart).map(([id,q])=>getFoodById(id).name+' × '+q+' 份').join('、')||'尚未選擇食材';}
+    function toppingList(s){return s.toppings.map(id=>TOPPINGS.find(t=>t.id===id)?.name).filter(Boolean).join('、')||'無';}
+    function nutrientLine(r){return `熱量 ${r.kcal} kcal｜鈉 ${r.sodium} mg｜蛋白質 ${r.protein} g｜纖維 ${r.fiber} g｜油脂 ${r.fat} g`;}
+    function makeSnapshot(s){let selection=cleanSelection(s),r=evaluateSelection(selection);return {selection,nutrients:{kcal:r.kcal,sodium:r.sodium,protein:r.protein,fiber:r.fiber,fat:r.fat},stars:r.stars,score100:r.score100};}
+    function changesBetween(a,b){
+      let changed=FOODS.filter(f=>(a.cart[f.id]||0)!==(b.cart[f.id]||0)).map(f=>f.name+' '+(a.cart[f.id]||0)+'→'+(b.cart[f.id]||0)+' 份');
+      if(a.broth!==b.broth)changed.push('湯底：'+getBrothById(a.broth).name+' → '+getBrothById(b.broth).name);
+      if(toppingList(a)!==toppingList(b))changed.push('配料：'+toppingList(a)+' → '+toppingList(b));
+      return changed;
     }
+    function foodGroup(f){return f.isVeg?'veg':f.isCarb?'carb':f.category==='protein'||['meatball','sausage','tempura','crystal'].includes(f.id)?'protein':'other';}
+    function qualifiesExchange(a,b){
+      const removed=FOODS.filter(f=>(a.cart[f.id]||0)>(b.cart[f.id]||0));
+      const added=FOODS.filter(f=>(b.cart[f.id]||0)>(a.cart[f.id]||0));
+      return removed.some(f=>foodGroup(f)!=='other'&&added.some(g=>g.id!==f.id&&foodGroup(f)===foodGroup(g))) && evaluateSelection(b).stars===5;
+    }
+    function renderMissionFeedback(res){
+      const role=document.getElementById('role-feedback'),comp=document.getElementById('adjust-compare');
+      if(role){role.hidden=state.stage!==1||!state.role; if(!role.hidden)role.innerHTML='<strong>角色需求回饋</strong><p>'+roleFeedback(state.role,cleanSelection(state))+'</p>';}
+      if(comp){comp.hidden=state.stage!==2||!state.adjustment;if(!comp.hidden){
+        const initial=adjustmentInitial(state.adjustment),a=evaluateSelection(initial),diff=changesBetween(initial,cleanSelection(state));
+        comp.innerHTML=`<strong>調整前 VS 目前</strong><div class="compare-grid"><section><b>原始餐點｜${a.stars.toFixed(1)}★</b><p>${foodList(initial)}</p><p>${getBrothById(initial.broth).name}；${toppingList(initial)}</p><p>${nutrientLine(a)}</p></section><section><b>目前餐點｜${res.stars.toFixed(1)}★</b><p>${foodList(cleanSelection(state))}</p><p>${getBrothById(state.broth).name}；${toppingList(state)}</p><p>${nutrientLine(res)}</p></section></div><p>${diff.length?diff.join('、'):'尚未進行調整；試試食材代換或更改調味。'}</p>`;
+      }}
+    }
+    function confirmStage(){
+      if(!validStageChoice()||!Object.keys(state.cart).length){missionMessage('請先選擇任務並放入食材。');return;}
+      if(currentMatchesFinal()){missionMessage('這碗已確認，可直接前往下一階段。');return;}
+      let final={stage:state.stage,choice:selectedKey(),...makeSnapshot(state)};
+      if(state.stage===1){final.roleFeedback=roleFeedback(state.role,final.selection);if(!state.unlockedBadges.includes('role_reader'))state.unlockedBadges.push('role_reader');}
+      if(state.stage===2){let initial=adjustmentInitial(state.adjustment);final.initial=makeSnapshot(initial);final.changes=changesBetween(initial,final.selection);
+        if(!final.changes.length){missionMessage('請至少調整一項食材、湯底或配料再確認。');return;}
+        if(state.adjustment==='exchange'&&qualifiesExchange(initial,final.selection)&&!state.unlockedBadges.includes('exchange_master'))state.unlockedBadges.push('exchange_master');
+      }
+      state.finals[state.stage]=final;
+      saveCurrentBowl();renderMission();renderMissionActions();persistState();
+      missionMessage(STAGES[state.stage]+'已確認！'+(state.finals.every(Boolean)?'三階段完成，可查看成果。':'可進入下一階段。'));
+      if(state.finals.every(Boolean))openReport();
+    }
+    function goNext(){if(!state.finals[state.stage])return;if(state.stage===2)openReport();else changeStage(state.stage+1);}
+    function openReport(){const el=document.getElementById('report-section');if(!el)return;el.hidden=false;renderReport();el.scrollIntoView({behavior:'smooth',block:'start'});}
+    function closeReport(){document.getElementById('report-section').hidden=true;document.querySelector('.mission-panel')?.scrollIntoView({behavior:'smooth'});}
+    function bowlMarkup(selection){
+      const prev=cleanSelection(state);
+      try{Object.assign(state,cleanSelection(selection));const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 320 220');renderBowlSvg(computeEvaluation(),svg);return '<svg viewBox="0 0 320 220" aria-hidden="true">'+svg.innerHTML+'</svg>';}finally{Object.assign(state,prev);}
+    }
+    function finalName(f){return STAGES[f.stage]+(f.stage===1?'｜'+ROLES[f.choice].name:f.stage===2?'｜'+ADJUSTMENTS[f.choice].name:'');}
+    function renderReport(){
+      const p=document.getElementById('report-progress'),cards=document.getElementById('report-cards'),badges=document.getElementById('report-badges');if(!p||!cards||!badges)return;
+      const done=state.finals.filter(Boolean).length;p.textContent=done+'/3 階段已確認 · '+state.unlockedBadges.length+'/'+ACHIEVEMENTS.length+' 枚徽章'+(done===3?' · 已完成探索':' · 完成三階段後即可匯出');
+      cards.innerHTML=state.finals.map((f,i)=>f?`<article class="report-card"><h3>${finalName(f)}</h3>${bowlMarkup(f.selection)}<p><b>${f.stars.toFixed(1)}★</b> ${i===1&&f.choice==='snack'?'（正餐組成參考）':''}</p><p>${foodList(f.selection)}</p><p>湯底：${getBrothById(f.selection.broth).name}；配料：${toppingList(f.selection)}</p><p>${nutrientLine(f.nutrients)}</p>${f.roleFeedback?'<p>'+f.roleFeedback+'</p>':''}${f.initial?'<p><b>調整前：</b>'+foodList(f.initial.selection)+'；'+getBrothById(f.initial.selection.broth).name+'；'+toppingList(f.initial.selection)+'；'+nutrientLine(f.initial.nutrients)+'</p><p><b>調整：</b>'+f.changes.join('、')+'</p>':''}</article>`:`<article class="report-card"><h3>${STAGES[i]}</h3><p>尚未確認餐點</p></article>`).join('');
+      badges.innerHTML=ACHIEVEMENTS.filter(b=>state.unlockedBadges.includes(b.id)).map(b=>'<span>★ '+b.name+'</span>').join('')||'尚未收集徽章';
+      for(const id of ['export-json','export-png']){const e=document.getElementById(id);if(e)e.disabled=done!==3;}
+    }
+    function exportPayload(){return {schemaVersion:3,game:'拼拼我的滷味',note:'教學模擬估算；非個人健康評定',stages:state.finals.map(f=>({...f,name:finalName(f),foods:Object.entries(f.selection.cart).map(([id,quantity])=>({id,name:getFoodById(id).name,quantity,portion:getFoodById(id).portion})),brothName:getBrothById(f.selection.broth).name,toppingNames:toppingList(f.selection)})),badges:ACHIEVEMENTS.filter(b=>state.unlockedBadges.includes(b.id)).map(b=>({id:b.id,name:b.name}))};}
+    function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+    function exportJSON(){if(!state.finals.every(Boolean))return;downloadBlob(new Blob([JSON.stringify(exportPayload(),null,2)],{type:'application/json'}),'滷味探索學習紀錄.json');document.getElementById('report-status').textContent='已產生 JSON 檔案。';}
+    function wrapCanvas(ctx,text,width){let lines=[],line='';for(const ch of text){if(ctx.measureText(line+ch).width>width&&line){lines.push(line);line=ch;}else line+=ch;}if(line)lines.push(line);return lines;}
+    async function exportPNG(){
+      if(!state.finals.every(Boolean))return;
+      const status=document.getElementById('report-status');status.textContent='正在產生圖片…';
+      try{
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),width=1050,margin=56,font=' "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+        canvas.width=width;ctx.font='24px'+font;const cards=state.finals.map(f=>{
+          const lines=[foodList(f.selection),'湯底：'+getBrothById(f.selection.broth).name+'；配料：'+toppingList(f.selection),nutrientLine(f.nutrients)];
+          if(f.roleFeedback)lines.push(f.roleFeedback);
+          if(f.initial)lines.push('調整前：'+foodList(f.initial.selection)+'；'+getBrothById(f.initial.selection.broth).name+'；'+toppingList(f.initial.selection),nutrientLine(f.initial.nutrients),'調整：'+f.changes.join('、'));
+          return {f,lines:lines.flatMap(t=>wrapCanvas(ctx,t,680))};
+        });
+        const badgeLines=wrapCanvas(ctx,ACHIEVEMENTS.filter(b=>state.unlockedBadges.includes(b.id)).map(b=>'★ '+b.name).join('　')||'尚未收集徽章',width-2*margin);
+        canvas.height=220+cards.reduce((h,c)=>h+Math.max(210,100+c.lines.length*33)+20,0)+badgeLines.length*34+115;
+        ctx.fillStyle='#F4ECDC';ctx.fillRect(0,0,width,canvas.height);ctx.fillStyle='#1f6f6b';ctx.font='bold 42px'+font;ctx.fillText('我的滷味探索成果',margin,76);ctx.fillStyle='#55524a';ctx.font='24px'+font;ctx.fillText('3 / 3 階段完成　｜　'+state.unlockedBadges.length+' / 8 成就徽章',margin,125);
+        let y=158;
+        for(const card of cards){const h=Math.max(210,100+card.lines.length*33);ctx.fillStyle='#FBF6EA';ctx.fillRect(margin,y,width-margin*2,h);ctx.strokeStyle='#d9cdb3';ctx.strokeRect(margin,y,width-margin*2,h);ctx.fillStyle='#1f6f6b';ctx.font='bold 29px'+font;ctx.fillText(finalName(card.f),margin+22,y+42);ctx.font='22px'+font;ctx.fillStyle='#a87710';ctx.fillText(card.f.stars.toFixed(1)+' ★'+(card.f.choice==='snack'?'（正餐組成參考）':''),margin+22,y+74);
+          ctx.font='24px'+font;ctx.fillStyle='#2b2a26';card.lines.forEach((l,i)=>ctx.fillText(l,margin+22,y+108+i*33));
+          // Original bowl diagram, resolved CSS tokens for self-contained SVG image.
+          const colors=getComputedStyle(document.documentElement);let svg=bowlMarkup(card.f.selection).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\((--[\w-]+)\)/g,(_,key)=>colors.getPropertyValue(key).trim()||'#555');
+          let u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=u;});ctx.drawImage(img,width-margin-218,y+42,205,141);}catch(e){}finally{URL.revokeObjectURL(u);}
+          y+=h+20;
+        }
+        ctx.fillStyle='#1f6f6b';ctx.font='bold 30px'+font;ctx.fillText('我的成就徽章',margin,y+36);ctx.font='24px'+font;ctx.fillStyle='#2b2a26';badgeLines.forEach((l,i)=>ctx.fillText(l,margin,y+75+i*34));ctx.font='18px'+font;ctx.fillStyle='#55524a';ctx.fillText('教學模擬數值；實際依食材及調味而異。星級非個人健康評定。',margin,canvas.height-34);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG encoding failed');downloadBlob(blob,'滷味探索成果.png');status.textContent='已產生 PNG 圖片。';
+      }catch(e){status.textContent='圖片匯出未成功，可使用瀏覽器截圖保存成果頁，或下載 JSON。';}
+    }
+    function restartAll(){
+      if(!confirm('重新開始將清除這個遊戲的三階段成果、試配餐點和徽章。請先匯出需要的成果，確定清除？'))return;
+      Object.assign(state,emptySelection(),{stage:0,role:'',adjustment:'',drafts:[null,null,null],finals:[null,null,null],history:[],unlockedBadges:[]});closeReport();resetSearchFilters();refresh();missionMessage('已重新開始探索。');
+    }
+    function persistState(){saveDraft();try{localStorage.setItem(STORAGE_KEY,JSON.stringify({stage:state.stage,drafts:state.drafts,finals:state.finals,history:state.history,unlockedBadges:state.unlockedBadges}));return true;}catch(e){return false;}}
+    function restoreState(){
+      try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!saved||typeof saved!=='object')return;
+        state.stage=Number.isInteger(saved.stage)&&saved.stage>=0&&saved.stage<=2?saved.stage:0;
+        state.drafts=STAGES.map((_,i)=>{const raw=saved.drafts?.[i];if(!raw)return null;const choice=typeof raw.choice==='string'?raw.choice:'';if(i===1&&!Object.hasOwn(ROLES,choice)||i===2&&!Object.hasOwn(ADJUSTMENTS,choice))return null;return {...cleanSelection(raw),choice:i===0?'':choice};});
+        state.history=(Array.isArray(saved.history)?saved.history.slice(0,8):[]).map(raw=>{const selection=cleanSelection(raw),r=evaluateSelection(selection);return r.empty?null:{...selection,stars:r.stars,title:r.title,kcal:r.kcal,sodium:r.sodium,summary:foodList(selection)};}).filter(Boolean);
+        state.unlockedBadges=ACHIEVEMENTS.filter(b=>Array.isArray(saved.unlockedBadges)&&saved.unlockedBadges.includes(b.id)).map(b=>b.id);
+        state.finals=STAGES.map((_,i)=>{const raw=saved.finals?.[i];if(!raw||i===1&&!Object.hasOwn(ROLES,raw.choice)||i===2&&!Object.hasOwn(ADJUSTMENTS,raw.choice))return null;const f={stage:i,choice:i===0?'':raw.choice,...makeSnapshot(raw.selection)};if(!Object.keys(f.selection.cart).length)return null;
+          if(i===1)f.roleFeedback=roleFeedback(f.choice,f.selection);
+          if(i===2){f.initial=makeSnapshot(adjustmentInitial(f.choice));f.changes=changesBetween(f.initial.selection,f.selection);if(!f.changes.length)return null;}return f;});
+        const d=state.drafts[state.stage];if(state.stage===1)state.role=d?.choice||'';if(state.stage===2)state.adjustment=d?.choice||'';Object.assign(state,d?cleanSelection(d):emptySelection());
+      }catch(e){}
+    }
+    function initApp(){restoreState();refresh();if(!persistState())missionMessage('瀏覽器未允許本機儲存，本次仍可遊玩，請在離開前匯出成果。');}
 
     document.addEventListener(`DOMContentLoaded`, initApp);
   </script>
 </body>
 </html>
+
