@@ -1469,7 +1469,7 @@
         isCleanProtein: true,
         isCarb: false,
         isFriedCarb: false,
-        note: `蛋白質優質，但蜂巢孔洞超吸湯！夾起前微擠湯汁可大幅減鈉。`
+        note: `含蛋白質，孔洞容易吸附湯汁，可比較不同滷汁的鈉含量。`
       },
       {
         id: `chickentendon`,
@@ -1602,7 +1602,7 @@
         isCleanProtein: false,
         isCarb: true,
         isFriedCarb: false,
-        note: `滑溜不吸過多油脂且有飽足感，是清爽主食好選擇。`
+        note: `可提供澱粉與能量，油脂與鈉含量視配方及調味而異。`
       },
       {
         id: `noodle_prince`,
@@ -1737,8 +1737,8 @@
       { id: `master5`, name: `滿星營養大師`, desc: `組出一碗 5.0 顆星的滿分滷味` },
       { id: `fiber_hero`, name: `纖食綠巨人`, desc: `選擇兩種以上不同蔬菜菇類` },
       { id: `protein_pro`, name: `蛋白質探索家`, desc: `搭配兩種不同的豆蛋肉食材` },
-      { id: `trap_free`, name: `多樣搭配達人`, desc: `選擇 5 樣以上食材且零留意油鹽` },
-      { id: `sodium_alert`, name: `調味觀察家`, desc: `體驗不同湯底與配料的營養差異` },
+      { id: `trap_free`, name: `多樣搭配達人`, desc: `選擇五種不同食材，包含蔬菜、主食及豆蛋肉` },
+      { id: `sodium_alert`, name: `調味觀察家`, desc: `登記兩碗使用不同湯底的滷味，觀察營養差異` },
       { id: `collector`, name: `滷味圖鑑收藏家`, desc: `累積登記 3 碗以上滷味成績單` }
     ];
 
@@ -2448,7 +2448,7 @@
         title: res.title,
         kcal: res.kcal,
         sodium: res.sodium,
-        summary: names.join(`、`),
+        summary: entries.length > 4 ? names.slice(0, 4).join(`、`) + `等 ${entries.length} 樣` : names.join(`、`),
         cart: Object.assign({}, state.cart),
         broth: state.broth,
         toppings: state.toppings.slice()
@@ -2535,7 +2535,7 @@
           const res = computeEvaluation();
           if (res.empty) return null;
           const names = Object.entries(snapshot.cart).map(([id,qty]) => getFoodById(id).name + (qty > 1 ? '×'+qty : ''));
-          return {...snapshot, stars:res.stars, title:res.title, kcal:res.kcal, sodium:res.sodium, summary:names.join('、')};
+          return {...snapshot, stars:res.stars, title:res.title, kcal:res.kcal, sodium:res.sodium, summary:names.length > 4 ? names.slice(0,4).join('、') + `等 ${names.length} 樣` : names.join('、')};
         }).filter(Boolean);
         Object.assign(state, selection);
         clearPresetHighlights();
