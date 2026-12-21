@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="moderne">
+  <title>拼拼我的滷味｜營養星級大挑戰</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Lexend:wght@100..900&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Moderne) */
+      --background: #f4ecdc;
+      --surface-container-low: #fbf6ea;
+      --surface-container: #e9dcc0;
+      --surface-container-high: #e0cfaa;
+
+      /* Ink */
+      --on-surface: #2b2a26;
+      --on-surface-variant: #55524a;
+
+      /* Rules */
+      --outline: #2b2a26;
+      --outline-variant: #d9cdb3;
+
+      /* Accents */
+      --primary: #1f6f6b;
+      --on-primary: #ffffff;
+      --primary-container: #bcd9d2;
+      --on-primary-container: #17504d;
+      --secondary: #ad431b;
+      --tertiary: #e0a526;
+      --error: #9a1f3a;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f6f6b;
+      --data-2: #d9572b;
+      --data-3: #a87710;
+      --data-4: #6b4a2e;
+      --data-context: #a39880;
+
+      /* Semantic tokens (harmonized, AA-compliant for text) */
+      --positive: #1f6f6b;
+      --positive-bg: #d7eae5;
+      --warning: #7e5607;
+      --warning-bg: #f6e3b4;
+      --danger-bg: #f5d8de;
+      --focus: #1f6f6b;
+
+      /* Bowl & Illustration semantic fills */
+      --broth-herbal: #d9c598;
+      --broth-classic: #b6844b;
+      --broth-satay: #9d5e2d;
+      --broth-mala: #c44a2a;
+      --egg-white: #f7eedb;
+      --egg-yolk: #e0a526;
+      --veg-green: #3c8260;
+      --veg-pale: #cfe4b8;
+      --mushroom-cap: #7c583a;
+      --noodle-gold: #e6be6a;
+
+      /* Fonts */
+      --font-headline: 'Noto Serif TC', 'DM Serif Display', serif;
+      --font-body: 'Noto Sans TC', 'Lexend', sans-serif;
+      --font-label: 'Noto Sans TC', 'Lexend', sans-serif;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-lg: 2.25rem 0.5rem 2.25rem 0.5rem;
+      --rounded-sm-leaf: 1.25rem 0.375rem 1.25rem 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --ink-border: 2px solid var(--outline);
+      --leaf-mirror: 0.5rem 2.25rem 0.5rem 2.25rem;
+      --orb-r: 2.25rem;
+      --orb-r-small: 1.75rem;
+      --orb-clearance: 10.5rem;
+      --orbs:
+        radial-gradient(circle at calc(100% - 4.375rem) 4.5rem, color-mix(in srgb, var(--data-2) 90%, transparent) var(--orb-r-small), transparent calc(var(--orb-r-small) + 1px)),
+        radial-gradient(circle at calc(100% - 6.25rem) 3.625rem, color-mix(in srgb, var(--primary) 85%, transparent) var(--orb-r), transparent calc(var(--orb-r) + 1px)),
+        radial-gradient(circle at calc(100% - 8.75rem) 4.375rem, var(--tertiary) var(--orb-r), transparent calc(var(--orb-r) + 1px));
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.85rem, 1.4rem + 1.5vw, 2.65rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.6rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Title block with Moderne multiplied orbs */
+    .title-block {
+      background-color: var(--background);
+      background-image: var(--orbs);
+      background-blend-mode: multiply;
+      background-repeat: no-repeat;
+      padding: var(--space-xl) var(--space-lg) var(--space-lg);
+      border-bottom: var(--ink-border);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .title-block-text {
+      padding-inline-end: var(--orb-clearance);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .kicker-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      width: fit-content;
+      background: var(--secondary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      letter-spacing: 0.04em;
+    }
+    .title-display {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .title-display em {
+      font-style: normal;
+      color: var(--secondary);
+    }
+    .title-lede {
+      margin: 0;
+      max-width: 62ch;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      line-height: 1.6;
+    }
+
+    /* Presets / Challenge Quest Bar */
+    .quest-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+    .quest-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-inline-end: var(--space-xs);
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: var(--ink-border);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--outline);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--outline);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--secondary) 85%, var(--on-surface));
+    }
+    .btn-tertiary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-tertiary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-pill-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+      border-radius: var(--rounded-full);
+      border: var(--ink-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+    .btn-pill-sm:hover {
+      background: var(--surface-container);
+    }
+    .btn-pill-sm.is-active {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+
+    /* Ink chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded-full);
+      background: var(--on-surface);
+      color: var(--background);
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .chip-sage {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--outline);
+    }
+    .chip-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--outline);
+    }
+    .chip-danger {
+      background: var(--danger-bg);
+      color: var(--error);
+      border: 1px solid var(--outline);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-title em {
+      font-style: normal;
+      color: var(--secondary);
+    }
+    .section-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Stall Controls (Filter + Search) */
+    .stall-controls {
+      display: grid;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .search-field-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .input-wrap {
+      display: grid;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .pill-input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--ink-border);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      width: 100%;
+    }
+
+    /* Ingredient Grid */
+    .ingredients-wrapper {
+      container-type: inline-size;
+    }
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    @container (max-width: 460px) {
+      .ingredients-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .food-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: space-between;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+    .food-card.is-selected {
+      background: var(--primary-container);
+    }
+    .food-card.is-selected.is-trap-item {
+      background: var(--warning-bg);
+    }
+    .food-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .food-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .food-icon-box {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      border: 1.5px solid var(--outline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .food-name {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .food-portion {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .traffic-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 1.5px solid var(--outline);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .traffic-green {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .traffic-yellow {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .traffic-red {
+      background: var(--danger-bg);
+      color: var(--error);
+    }
+
+    .food-macros {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-sm);
+    }
+    .food-note {
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+    .stepper-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded-full);
+      border: var(--ink-border);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 1.125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .stepper-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .stepper-btn.is-add {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .stepper-btn.is-add:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .stepper-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .stepper-count {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 2.5rem;
+      text-align: center;
+      color: var(--on-surface);
+    }
+
+    /* Broth & Toppings Box */
+    .seasoning-section {
+      margin-top: var(--space-lg);
+      padding: var(--space-lg);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm-leaf);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .broth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .broth-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-sm-leaf);
+      border: var(--ink-border);
+      background: var(--background);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .broth-btn:hover {
+      background: var(--surface-container);
+    }
+    .broth-btn.is-active {
+      background: var(--on-surface);
+      color: var(--background);
+    }
+    .broth-btn.is-active .broth-meta {
+      color: var(--surface-container-high);
+    }
+    .broth-name {
+      font-weight: 700;
+      font-size: var(--body-size);
+    }
+    .broth-meta {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right Column: Leaf Cards (Moderne Defining Treatment #1) */
+    .verdict-column {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .leaf {
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      background: color-mix(in srgb, var(--tertiary) 45%, var(--background));
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .leaf.is-sage {
+      border-radius: var(--leaf-mirror);
+      background: var(--primary-container);
+    }
+    .leaf.is-cream {
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+    }
+
+    /* Star Rating & Title */
+    .rating-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: 1.5px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+    .star-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .score-num {
+      font-family: var(--font-headline);
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin-inline-start: var(--space-sm);
+    }
+    .player-title-box {
+      display: grid;
+      gap: var(--space-xs);
+      justify-items: end;
+    }
+    .player-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .combo-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Visual SVG Luwei Bowl */
+    .bowl-stage {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+    }
+    .bowl-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+    }
+    .bowl-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-align: center;
+      margin: 0;
+    }
+
+    /* Selected items pill list */
+    .selected-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .tray-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--background);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-full);
+      padding: 4px var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .tray-remove {
+      min-width: 24px;
+      min-height: 24px;
+      border-radius: var(--rounded-full);
+      border: none;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      padding: 0;
+    }
+    .tray-remove:hover {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Key Figures Grid */
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .figure-tile {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 2px;
+    }
+    .figure-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .figure-val {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .figure-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .figure-val.is-alert { color: var(--error); }
+    .figure-val.is-good { color: var(--positive); }
+
+    /* 4-Dimension Progress Bars */
+    .dimensions-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .dim-row {
+      display: grid;
+      gap: 4px;
+    }
+    .dim-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--label-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .dim-track {
+      height: 12px;
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      border: 1.5px solid var(--outline);
+      overflow: hidden;
+    }
+    .dim-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .dim-fill-1 { background: var(--data-1); }
+    .dim-fill-2 { background: var(--data-2); }
+    .dim-fill-3 { background: var(--data-3); }
+    .dim-fill-4 { background: var(--data-4); }
+
+    /* Dietary Advice & One-Click Swaps */
+    .advice-block {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .advice-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .advice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      line-height: 1.5;
+    }
+    .advice-icon {
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .advice-icon.is-good { color: var(--positive); }
+    .advice-icon.is-warn { color: var(--secondary); }
+    .advice-icon.is-bad { color: var(--error); }
+
+    .upgrade-box {
+      background: var(--background);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .upgrade-title {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--primary);
+    }
+    .upgrade-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Action Footer inside Verdict */
+    .verdict-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .inline-status {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      min-height: 1.4em;
+    }
+
+    /* Bottom Section: Achievements, History & Comparison Table */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--ink-border);
+    }
+
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .badge-card {
+      background: var(--surface-container-low);
+      border: 1.5px solid var(--outline-variant);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 2px;
+      opacity: 0.55;
+    }
+    .badge-card.is-unlocked {
+      opacity: 1;
+      border: var(--ink-border);
+      background: var(--primary-container);
+    }
+    .badge-name {
+      font-weight: 700;
+      font-size: var(--body-size);
+    }
+    .badge-desc {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .history-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .history-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .history-meta {
+      display: grid;
+      gap: 2px;
+    }
+    .history-title {
+      font-weight: 700;
+      font-size: var(--body-size);
+    }
+    .history-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Moderne Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-sm-leaf);
+      padding: var(--space-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--ink-border);
+    }
+    tbody td {
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: var(--body-size);
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr.is-highlight {
+      background: color-mix(in srgb, var(--tertiary) 30%, var(--background));
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-lg);
+      background: var(--surface-container-low);
+      border: 1.5px dashed var(--outline);
+      border-radius: var(--rounded-sm-leaf);
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+    }
+
+    .source-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .title-block {
+        padding: var(--space-lg) var(--space-md) var(--space-md);
+        --orb-r: 1.5rem;
+        --orb-r-small: 1.15rem;
+        --orb-clearance: 0px;
+      }
+      .title-block-text {
+        padding-top: 4.5rem;
+      }
+      .figures-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+      [data-lucide]::before { content: "✦"; font-style: normal; }
+    [data-lucide="bookmark-check"]::before { content: "✓"; }
+    [data-lucide="rotate-ccw"]::before { content: "↻"; }
+    [data-lucide="check-circle-2"]::before { content: "✓"; }
+    [data-lucide="alert-triangle"]::before { content: "！"; }
+    .learning-note { margin: 12px 0 0; line-height: 1.6; font-size: var(--label-size); }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Title Block -->
+    <header class="title-block">
+      <div class="title-block-text">
+        <span class="kicker-stamp">營養闖關小遊戲</span>
+        <h1 class="title-display">拼拼我的<em>滷味</em>碗</h1>
+        <p class="title-lede">
+          自由夾取食材、挑一款喜歡的滷汁，即時看你的滷味碗拿到幾顆星！找出蔬菜、主食與豆魚蛋肉，探索滷汁、加工方式與味道的差異。星級是搭配練習，不是飲食好壞的判決。
+        </p>
+      </div>
+      <div class="quest-bar" role="group" aria-label="快速挑戰關卡">
+        <span class="quest-label">挑戰開局：</span>
+        <button type="button" class="btn-pill-sm is-active" id="preset-classic" onclick="loadPreset('classic', this)">夜市人氣入門</button>
+        <button type="button" class="btn-pill-sm" id="preset-sinful" onclick="loadPreset('sinful', this)">重口味人氣組合</button>
+        <button type="button" class="btn-pill-sm" id="preset-muscle" onclick="loadPreset('muscle', this)">蛋白質補給挑戰</button>
+        <button type="button" class="btn-pill-sm" id="preset-light" onclick="loadPreset('light', this)">均衡營養挑戰</button>
+        <button type="button" class="btn-pill-sm" id="preset-empty" onclick="clearBowl(this)">從空碗自己夾</button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <main class="workspace">
+      <!-- Left: Luwei Stall -->
+      <section aria-labelledby="stall-heading">
+        <div class="panel-header">
+          <h2 id="stall-heading" class="section-title">第一步：<em>夾取</em>滷味攤食材</h2>
+          <p class="section-sub">共 <span id="total-item-count">0</span> 樣食材在碗裡</p>
+        </div>
+
+        <div class="stall-controls">
+          <div class="filter-row" role="group" aria-label="食材分類篩選">
+            <button type="button" class="btn-pill-sm is-active" data-cat="all" onclick="setCategory('all', this)">全部食材</button>
+            <button type="button" class="btn-pill-sm" data-cat="veg" onclick="setCategory('veg', this)">蔬菜菇類</button>
+            <button type="button" class="btn-pill-sm" data-cat="protein" onclick="setCategory('protein', this)">豆蛋肉類</button>
+            <button type="button" class="btn-pill-sm" data-cat="carb" onclick="setCategory('carb', this)">麵食主食</button>
+            <button type="button" class="btn-pill-sm" data-cat="processed" onclick="setCategory('processed', this)">丸餃加工</button>
+          </div>
+
+          <div class="search-field-group">
+            <div class="input-wrap">
+              <label class="field-label" for="food-search">搜尋食材名稱或特性</label>
+              <input type="search" id="food-search" class="pill-input" placeholder="輸入例如：豆腐、冬粉、木耳…" oninput="onSearchInput(this.value)">
+            </div>
+            <div class="input-wrap" style="flex: 0 1 180px;">
+              <label class="field-label" for="light-filter">食材特性篩選</label>
+              <select id="light-filter" class="pill-input" onchange="onLightChange(this.value)">
+                <option value="all">顯示全部特性</option>
+                <option value="green">只看原型或少加工</option>
+                <option value="yellow">只看留意搭配</option>
+                <option value="red">只看留意油鹽</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ingredients-wrapper">
+          <div id="ingredients-grid" class="ingredients-grid"></div>
+        </div>
+
+        <!-- Broth & Toppings -->
+        <div class="seasoning-section" aria-labelledby="seasoning-heading">
+          <div>
+            <h3 id="seasoning-heading" class="section-title" style="font-size: var(--subhead-size);">第二步：選擇湯底與配料</h3>
+            <p class="section-sub">不同滷汁與配料會改變整碗的鈉與油脂，試試相同食材搭配不同調味。</p>
+          </div>
+
+          <div>
+            <p class="field-label" style="margin: 0 0 var(--space-xs);">滷汁湯底（單選）</p>
+            <div id="broth-grid" class="broth-grid" role="radiogroup" aria-label="滷汁湯底選擇"></div>
+          </div>
+
+          <div>
+            <p class="field-label" style="margin: 0 0 var(--space-xs);">免費加料配菜（可多選）</p>
+            <div id="toppings-row" class="filter-row" role="group" aria-label="佐料配菜選擇"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Live Verdict, Visual Bowl & Advice -->
+      <aside class="verdict-column" aria-labelledby="verdict-heading">
+        <!-- Leaf 1: Star Rating + Visual Bowl -->
+        <section class="leaf" aria-live="polite">
+          <div class="rating-header">
+            <div>
+              <span class="field-label" style="display: block; margin-bottom: 4px;">即時均衡星級</span>
+              <div class="star-row">
+                <div id="stars-container" class="star-row" aria-label="星級評分"></div>
+                <span id="star-score-text" class="score-num">0.0</span>
+              </div>
+            </div>
+            <div class="player-title-box">
+              <span class="field-label">獲得吃貨稱號</span>
+              <h2 id="verdict-heading" class="player-title">準備開夾！</h2>
+            </div>
+          </div>
+
+          <div id="combo-tags" class="combo-tags"></div>
+          <p class="learning-note">星級只練習搭配：蔬菜、主食、豆魚蛋肉及調味各 25 分。不因熱量或吃得多扣分；份量請依活動量、飢飽感與身體需求調整。</p>
+          <p class="learning-note">滷味碗不是完整六大類餐盤，水果、乳品與堅果種子也可在其他餐點補充。</p>
+
+          <!-- Visual SVG Bowl -->
+          <div class="bowl-stage">
+            <svg id="luwei-bowl-svg" class="bowl-svg" viewBox="0 0 320 220" role="img" aria-label="我的滷味碗視覺示意圖"></svg>
+            <p id="bowl-caption" class="bowl-caption">點選左側「+」把喜歡的滷味夾進碗裡吧</p>
+          </div>
+
+          <!-- Current Tray Pills -->
+          <div>
+            <span class="field-label" style="display: block; margin-bottom: var(--space-xs);">目前碗內清單（點 × 可減 1 份）</span>
+            <div id="selected-tray" class="selected-tray"></div>
+          </div>
+        </section>
+
+        <!-- Leaf 2 (Sage): Nutrition Numbers & 4 Dimensions -->
+        <section class="leaf is-sage" aria-labelledby="macros-heading">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs);">
+            <h3 id="macros-heading" class="section-title" style="font-size: var(--subhead-size);">營養儀表板</h3>
+            <span class="section-sub">教學模擬估算，非個人營養處方</span>
+          </div>
+
+          <div class="figures-grid">
+            <div class="figure-tile">
+              <span class="figure-label">總熱量</span>
+              <span id="fig-kcal" class="figure-val">0 kcal</span>
+              <span id="fig-kcal-sub" class="figure-sub">供比較，不作為星級扣分</span>
+            </div>
+            <div class="figure-tile">
+              <span class="figure-label">鈉含量</span>
+              <span id="fig-sodium" class="figure-val">0 mg</span>
+              <span id="fig-sodium-sub" class="figure-sub">依調味與食材而異</span>
+            </div>
+            <div class="figure-tile">
+              <span class="figure-label">蛋白質</span>
+              <span id="fig-protein" class="figure-val">0 g</span>
+              <span id="fig-protein-sub" class="figure-sub">身體生長與修護</span>
+            </div>
+            <div class="figure-tile">
+              <span class="figure-label">膳食纖維 / 油脂</span>
+              <span id="fig-fiber-fat" class="figure-val">0 g / 0 g</span>
+              <span id="fig-fiber-fat-sub" class="figure-sub">不同食材的營養特性</span>
+            </div>
+          </div>
+
+          <div class="dimensions-list">
+            <div class="dim-row">
+              <div class="dim-head"><span>蔬菜纖維力</span><span id="dim-veg-val">0 / 25</span></div>
+              <div class="dim-track"><div id="dim-veg-bar" class="dim-fill dim-fill-1" style="width: 0%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="dim-head"><span>豆魚蛋肉搭配</span><span id="dim-pro-val">0 / 25</span></div>
+              <div class="dim-track"><div id="dim-pro-bar" class="dim-fill dim-fill-2" style="width: 0%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="dim-head"><span>主食能量力</span><span id="dim-carb-val">0 / 25</span></div>
+              <div class="dim-track"><div id="dim-carb-bar" class="dim-fill dim-fill-3" style="width: 0%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="dim-head"><span>調味選擇力</span><span id="dim-sod-val">0 / 25</span></div>
+              <div class="dim-track"><div id="dim-sod-bar" class="dim-fill dim-fill-4" style="width: 0%;"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Leaf 3 (Cream): Personalized Dietary Advice & One-Click Swaps -->
+        <section class="leaf is-cream" aria-labelledby="advice-heading">
+          <h3 id="advice-heading" class="section-title" style="font-size: var(--subhead-size);">搭配觀察與調整提案</h3>
+
+          <div id="advice-container" class="advice-block"></div>
+
+          <div id="upgrade-container" class="upgrade-box" style="display: none;">
+            <p class="upgrade-title">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span>一鍵比較與調整</span>
+            </p>
+            <div id="upgrade-actions" class="upgrade-actions"></div>
+          </div>
+
+          <div class="verdict-actions">
+            <button type="button" id="save-bowl-btn" class="btn btn-primary" onclick="saveCurrentBowl()">
+              <i data-lucide="bookmark-check" aria-hidden="true"></i>
+              <span>登記這碗成績單</span>
+            </button>
+            <button type="button" id="reset-bowl-btn" class="btn btn-tertiary" onclick="clearBowl(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>清空重夾</span>
+            </button>
+            <span id="action-status" class="inline-status" role="status"></span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Section: Badges, Saved History & Swap Reference -->
+    <section class="bottom-grid" aria-label="成就徽章與成績紀錄">
+      <div style="display: grid; gap: var(--space-md); align-content: start;">
+        <div>
+          <h2 class="section-title" style="font-size: var(--headline-size);">滷味玩家<em>成就</em>圖鑑</h2>
+          <p class="section-sub">嘗試不同搭配或達成滿星條件即可點亮徽章（已解鎖 <span id="badge-count">0</span> / 6）</p>
+        </div>
+        <div id="badges-grid" class="badges-grid"></div>
+
+        <div style="margin-top: var(--space-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-sm);">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">我的成績單紀錄</h3>
+            <button type="button" id="clear-history-btn" class="btn-pill-sm" onclick="clearHistory(this)">清除紀錄</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </div>
+
+      <div style="display: grid; gap: var(--space-md); align-content: start;">
+        <div>
+          <h2 class="section-title" style="font-size: var(--headline-size);">滷味攤<em>聰明替換</em>對照表</h2>
+          <p class="section-sub">看起來差不多的食材，熱量與油脂可能相差數倍</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>常見食材搭配</th>
+                <th>建議聰明替換</th>
+                <th>關鍵改善效果</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="is-highlight">
+                <td>王子麵 (245 kcal)</td>
+                <td>蒸煮麵 / 烏龍麵</td>
+                <td>比較油炸與非油炸麵體的油脂</td>
+              </tr>
+              <tr>
+                <td>百頁豆腐 (165 kcal)</td>
+                <td>五香豆干 / 凍豆腐</td>
+                <td>比較不同豆製品的油脂</td>
+              </tr>
+              <tr class="is-highlight">
+                <td>貢丸 / 鑫鑫腸</td>
+                <td>滷蛋 / 雞腱肉</td>
+                <td>比較加工程度與鈉、油脂</td>
+              </tr>
+              <tr>
+                <td>麻辣紅油湯＋酸菜</td>
+                <td>中藥清滷＋蔥花蒜泥</td>
+                <td>比較不同調味的鈉與油脂</td>
+              </tr>
+              <tr class="is-highlight">
+                <td>只點肉與麵類</td>
+                <td>搭配高麗菜＋木耳</td>
+                <td>補齊膳食纖維與飽足感</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>營養數值沿用原始遊戲的示例估算，尚未逐項驗證；實際值會隨品牌、份量及烹調而異。星級為課堂自訂規則，不是官方營養評分。<br>參考：<a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=127&amp;pid=18127" target="_blank" rel="noopener noreferrer">國民健康署「我的餐盤」均衡飲食原則</a>。紀錄僅保存在本機瀏覽器，不會傳給老師或雲端。</span>
+      <span>拼拼我的滷味｜互動式飲食教育工具</span>
+    </footer>
+  </div>
+
+  <script>
+    const FOODS = [
+      {
+        id: `cabbage`,
+        name: `高麗菜`,
+        category: `veg`,
+        portion: `1份約100g`,
+        kcal: 25,
+        protein: 1.3,
+        fiber: 1.6,
+        fat: 0.2,
+        sodium: 15,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `含膳食纖維，清甜爽脆，可與主食、蛋白質一起搭配。`
+      },
+      {
+        id: `bokchoy`,
+        name: `青江菜 / 大陸妹`,
+        category: `veg`,
+        portion: `1份約100g`,
+        kcal: 20,
+        protein: 1.8,
+        fiber: 1.8,
+        fat: 0.3,
+        sodium: 25,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `深綠葉菜提供多種營養素與膳食纖維。`
+      },
+      {
+        id: `woodear`,
+        name: `黑木耳`,
+        category: `veg`,
+        portion: `1份約70g`,
+        kcal: 26,
+        protein: 1.0,
+        fiber: 4.5,
+        fat: 0.2,
+        sodium: 12,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `爽脆的菇類食材，含膳食纖維。`
+      },
+      {
+        id: `shiitake`,
+        name: `鮮香菇`,
+        category: `veg`,
+        portion: `3朵約60g`,
+        kcal: 24,
+        protein: 1.8,
+        fiber: 2.2,
+        fat: 0.3,
+        sodium: 10,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `富含多醣體與鮮味，幾乎不含油脂且耐嚼有飽足感。`
+      },
+      {
+        id: `enoki`,
+        name: `金針菇`,
+        category: `veg`,
+        portion: `1把約80g`,
+        kcal: 30,
+        protein: 2.1,
+        fiber: 2.4,
+        fat: 0.3,
+        sodium: 8,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `含膳食纖維，記得細嚼慢嚥。`
+      },
+      {
+        id: `radish`,
+        name: `滷白蘿蔔`,
+        category: `veg`,
+        portion: `2塊約120g`,
+        kcal: 22,
+        protein: 0.8,
+        fiber: 1.4,
+        fat: 0.1,
+        sodium: 180,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `含水分，久滷後可能吸附部分滷汁鹽分。`
+      },
+      {
+        id: `babycorn`,
+        name: `玉米筍`,
+        category: `veg`,
+        portion: `4根約60g`,
+        kcal: 20,
+        protein: 1.4,
+        fiber: 1.6,
+        fat: 0.2,
+        sodium: 5,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `玉米筍屬於蔬菜類而非澱粉，脆甜，實際油鹽含量隨調味而異。`
+      },
+      {
+        id: `kelp`,
+        name: `海帶結`,
+        category: `veg`,
+        portion: `2個約60g`,
+        kcal: 18,
+        protein: 0.9,
+        fiber: 2.0,
+        fat: 0.1,
+        sodium: 140,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: true,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `富含水溶性纖維與礦物質，能增加腸胃飽足感。`
+      },
+      {
+        id: `egg`,
+        name: `滷蛋`,
+        category: `protein`,
+        portion: `1顆約55g`,
+        kcal: 80,
+        protein: 7.0,
+        fiber: 0,
+        fat: 5.2,
+        sodium: 210,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: true,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `含蛋白質，可搭配蔬菜與主食。`
+      },
+      {
+        id: `tofu_firm`,
+        name: `五香豆干`,
+        category: `protein`,
+        portion: `2片約70g`,
+        kcal: 115,
+        protein: 11.5,
+        fiber: 0.6,
+        fat: 5.8,
+        sodium: 240,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: true,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `豆製品，含蛋白質；鈣與鈉含量依製法而異。`
+      },
+      {
+        id: `tofu_frozen`,
+        name: `凍豆腐`,
+        category: `protein`,
+        portion: `2塊約70g`,
+        kcal: 95,
+        protein: 7.8,
+        fiber: 0.4,
+        fat: 4.8,
+        sodium: 220,
+        light: `yellow`,
+        lightLabel: `留意搭配`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: true,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `蛋白質優質，但蜂巢孔洞超吸湯！夾起前微擠湯汁可大幅減鈉。`
+      },
+      {
+        id: `chickentendon`,
+        name: `雞腱 / 豬腱肉`,
+        category: `protein`,
+        portion: `1份約70g`,
+        kcal: 105,
+        protein: 16.5,
+        fiber: 0,
+        fat: 3.5,
+        sodium: 260,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: true,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `可提供蛋白質，油脂含量視部位及烹調方式而異。`
+      },
+      {
+        id: `duckblood`,
+        name: `麻辣鴨血`,
+        category: `protein`,
+        portion: `3塊約100g`,
+        kcal: 35,
+        protein: 6.5,
+        fiber: 0,
+        fat: 0.5,
+        sodium: 380,
+        light: `yellow`,
+        lightLabel: `留意搭配`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: true,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `含鐵質與蛋白質，浸泡湯汁後鈉含量可能較高。`
+      },
+      {
+        id: `tofu_baiye`,
+        name: `百頁豆腐`,
+        category: `protein`,
+        portion: `半條約75g`,
+        kcal: 165,
+        protein: 6.5,
+        fiber: 0.2,
+        fat: 12.8,
+        sodium: 280,
+        light: `red`,
+        lightLabel: `留意油鹽`,
+        isTrap: true,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `豆製品的製程與配方不同，百頁豆腐通常加入油脂，可比較營養標示。`
+      },
+      {
+        id: `intestine`,
+        name: `滷大腸`,
+        category: `protein`,
+        portion: `1份約60g`,
+        kcal: 160,
+        protein: 7.2,
+        fiber: 0,
+        fat: 13.5,
+        sodium: 320,
+        light: `red`,
+        lightLabel: `留意油鹽`,
+        isTrap: true,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `內臟類食材，可留意脂肪含量與整碗搭配。`
+      },
+      {
+        id: `noodle_steam`,
+        name: `蒸煮麵`,
+        category: `carb`,
+        portion: `1包約65g`,
+        kcal: 210,
+        protein: 7.2,
+        fiber: 1.2,
+        fat: 1.2,
+        sodium: 260,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: true,
+        isFriedCarb: false,
+        note: `非油炸麵體可與油炸麵比較油脂含量；兩者都是能量來源。`
+      },
+      {
+        id: `vermicelli`,
+        name: `冬粉`,
+        category: `carb`,
+        portion: `1把約40g`,
+        kcal: 140,
+        protein: 0.2,
+        fiber: 0.3,
+        fat: 0.1,
+        sodium: 20,
+        light: `yellow`,
+        lightLabel: `留意搭配`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: true,
+        isFriedCarb: false,
+        note: `含澱粉，可提供能量，調味方式會影響鈉含量。`
+      },
+      {
+        id: `udon`,
+        name: `烏龍麵`,
+        category: `carb`,
+        portion: `1份約150g`,
+        kcal: 190,
+        protein: 4.8,
+        fiber: 1.0,
+        fat: 0.8,
+        sodium: 190,
+        light: `green`,
+        lightLabel: `原型或少加工`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: true,
+        isFriedCarb: false,
+        note: `滑溜不吸過多油脂且有飽足感，是清爽主食好選擇。`
+      },
+      {
+        id: `noodle_prince`,
+        name: `王子麵 / 科學麵`,
+        category: `carb`,
+        portion: `1包約50g`,
+        kcal: 245,
+        protein: 4.5,
+        fiber: 1.0,
+        fat: 10.5,
+        sodium: 350,
+        light: `red`,
+        lightLabel: `留意油鹽`,
+        isTrap: true,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: true,
+        isFriedCarb: true,
+        note: `油炸麵體自帶較多油脂，調味也會影響鈉含量。`
+      },
+      {
+        id: `bloodcake`,
+        name: `豬血糕`,
+        category: `processed`,
+        portion: `2塊約70g`,
+        kcal: 145,
+        protein: 4.2,
+        fiber: 0.4,
+        fat: 1.2,
+        sodium: 290,
+        light: `yellow`,
+        lightLabel: `留意搭配`,
+        isTrap: false,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: true,
+        isFriedCarb: false,
+        note: `以糯米製作，屬含澱粉的食材，也可與麵食搭配並依飢餓感調整。`
+      },
+      {
+        id: `tempura`,
+        name: `甜不辣`,
+        category: `processed`,
+        portion: `2片約70g`,
+        kcal: 140,
+        protein: 5.0,
+        fiber: 0.3,
+        fat: 4.5,
+        sodium: 340,
+        light: `yellow`,
+        lightLabel: `留意搭配`,
+        isTrap: true,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `魚漿混合澱粉與油脂再油炸定型，可比較不同品牌的鈉含量。`
+      },
+      {
+        id: `meatball`,
+        name: `新竹貢丸`,
+        category: `processed`,
+        portion: `2顆約50g`,
+        kcal: 135,
+        protein: 6.2,
+        fiber: 0,
+        fat: 10.5,
+        sodium: 310,
+        light: `red`,
+        lightLabel: `留意油鹽`,
+        isTrap: true,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `為了Q彈多汁會拌入較高比例肥肉，油脂含量視配方而異。`
+      },
+      {
+        id: `sausage`,
+        name: `鑫鑫腸`,
+        category: `processed`,
+        portion: `3根約45g`,
+        kcal: 125,
+        protein: 4.8,
+        fiber: 0,
+        fat: 9.8,
+        sodium: 390,
+        light: `red`,
+        lightLabel: `留意油鹽`,
+        isTrap: true,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `加工肉品，可比較與豆干、滷蛋的鈉與油脂差異。`
+      },
+      {
+        id: `crystal`,
+        name: `水晶餃`,
+        category: `processed`,
+        portion: `2顆約60g`,
+        kcal: 130,
+        protein: 3.2,
+        fiber: 0.2,
+        fat: 5.5,
+        sodium: 250,
+        light: `yellow`,
+        lightLabel: `留意搭配`,
+        isTrap: true,
+        isVeg: false,
+        isCleanProtein: false,
+        isCarb: false,
+        isFriedCarb: false,
+        note: `外皮是精緻澱粉、內餡偏肥肉，熱量密度較高。`
+      }
+    ];
+
+    const BROTHS = [
+      { id: `herbal_light`, name: `清爽中藥清滷（瀝乾不喝湯）`, kcal: 25, sodium: 320, fat: 1, penalty: 0, brothToken: `--broth-herbal` },
+      { id: `classic`, name: `經典台式老滷（微沾醬汁）`, kcal: 55, sodium: 580, fat: 3, penalty: 2, brothToken: `--broth-classic` },
+      { id: `satay`, name: `濃郁沙茶蒜蓉拌醬`, kcal: 145, sodium: 650, fat: 12, penalty: 7, brothToken: `--broth-satay` },
+      { id: `mala`, name: `麻辣紅油重口味`, kcal: 160, sodium: 920, fat: 15, penalty: 10, brothToken: `--broth-mala` }
+    ];
+
+    const TOPPINGS = [
+      { id: `scallion`, name: `新鮮蔥花＋蒜泥`, kcal: 5, sodium: 5, fat: 0, bonus: 2, note: `天然香氣` },
+      { id: `pickled`, name: `台式酸菜`, kcal: 20, sodium: 480, fat: 0, penalty: 5, note: `+480mg 鈉` },
+      { id: `chili`, name: `手炒辣油`, kcal: 45, sodium: 220, fat: 4, penalty: 3, note: `+45 kcal` }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: `master5`, name: `滿星營養大師`, desc: `組出一碗 5.0 顆星的滿分滷味` },
+      { id: `fiber_hero`, name: `纖食綠巨人`, desc: `選擇兩種以上不同蔬菜菇類` },
+      { id: `protein_pro`, name: `蛋白質探索家`, desc: `搭配兩種不同的豆蛋肉食材` },
+      { id: `trap_free`, name: `多樣搭配達人`, desc: `選擇 5 樣以上食材且零留意油鹽` },
+      { id: `sodium_alert`, name: `調味觀察家`, desc: `體驗不同湯底與配料的營養差異` },
+      { id: `collector`, name: `滷味圖鑑收藏家`, desc: `累積登記 3 碗以上滷味成績單` }
+    ];
+
+    const PRESETS = {
+      classic: {
+        label: `夜市人氣入門`,
+        cart: { cabbage: 1, noodle_prince: 1, tofu_baiye: 1, egg: 1 },
+        broth: `classic`,
+        toppings: [`scallion`, `pickled`]
+      },
+      sinful: {
+        label: `重口味人氣組合`,
+        cart: { noodle_prince: 1, tofu_baiye: 1, meatball: 1, sausage: 1, intestine: 1 },
+        broth: `mala`,
+        toppings: [`pickled`, `chili`]
+      },
+      muscle: {
+        label: `蛋白質補給挑戰`,
+        cart: { chickentendon: 1, egg: 1, tofu_firm: 1, cabbage: 1, woodear: 1, noodle_steam: 1 },
+        broth: `herbal_light`,
+        toppings: [`scallion`]
+      },
+      light: {
+        label: `均衡營養挑戰`,
+        cart: { cabbage: 1, bokchoy: 1, woodear: 1, shiitake: 1, chickentendon: 1, tofu_firm: 1, noodle_steam: 1 },
+        broth: `herbal_light`,
+        toppings: [`scallion`]
+      }
+    };
+
+    // App State
+    let state = {
+      cart: { cabbage: 1, noodle_prince: 1, tofu_baiye: 1, egg: 1 },
+      broth: `classic`,
+      toppings: [`scallion`, `pickled`],
+      category: `all`,
+      search: ``,
+      lightFilter: `all`,
+      history: [],
+      unlockedBadges: []
+    };
+
+    function getFoodById(id) {
+      return FOODS.find(function (f) { return f.id === id; });
+    }
+
+    function getBrothById(id) {
+      return BROTHS.find(function (b) { return b.id === id; }) || BROTHS[0];
+    }
+
+    function computeEvaluation() {
+      const entries = Object.entries(state.cart).filter(function (pair) { return pair[1] > 0; });
+      const totalItems = entries.reduce(function (sum, pair) { return sum + pair[1]; }, 0);
+
+      if (totalItems === 0) {
+        return {
+          empty: true,
+          totalItems: 0,
+          stars: 0,
+          score100: 0,
+          title: `準備開夾！`,
+          tags: [],
+          kcal: 0,
+          protein: 0,
+          fiber: 0,
+          fat: 0,
+          sodium: 0,
+          dims: { veg: 0, pro: 0, carb: 0, sod: 0 },
+          goods: [],
+          warns: [],
+          swaps: []
+        };
+      }
+
+      let kcal = 0;
+      let protein = 0;
+      let fiber = 0;
+      let fat = 0;
+      let sodium = 0;
+      let vegCount = 0;
+      let cleanProteinCount = 0;
+      let carbCount = 0;
+      let friedCarbCount = 0;
+      let trapCount = 0;
+
+      entries.forEach(function (pair) {
+        const food = getFoodById(pair[0]);
+        const qty = pair[1];
+        if (!food) return;
+        kcal += food.kcal * qty;
+        protein += food.protein * qty;
+        fiber += food.fiber * qty;
+        fat += food.fat * qty;
+        sodium += food.sodium * qty;
+        if (food.isVeg) vegCount += qty;
+        if (food.isCleanProtein) cleanProteinCount += qty;
+        if (food.isCarb) carbCount += qty;
+        if (food.isFriedCarb) friedCarbCount += qty;
+        if (food.isTrap) trapCount += qty;
+      });
+
+      const broth = getBrothById(state.broth);
+      kcal += broth.kcal;
+      sodium += broth.sodium;
+      fat += broth.fat;
+
+      let toppingPenalty = 0;
+      let hasScallion = false;
+      let hasPickled = false;
+      state.toppings.forEach(function (tId) {
+        const t = TOPPINGS.find(function (x) { return x.id === tId; });
+        if (!t) return;
+        kcal += t.kcal;
+        sodium += t.sodium;
+        fat += t.fat;
+        if (t.penalty) toppingPenalty += t.penalty;
+        if (t.bonus) toppingPenalty -= t.bonus;
+        if (t.id === `scallion`) hasScallion = true;
+        if (t.id === `pickled`) hasPickled = true;
+      });
+
+      // Educational rubric: variety/presence and recipe composition, never energy restriction.
+      const vegKinds = entries.filter(([id]) => getFoodById(id)?.isVeg).length;
+      const proteinKinds = entries.filter(([id]) => getFoodById(id)?.category === `protein`).length;
+      const otherProtein = entries.some(([id]) => [`meatball`, `sausage`, `tempura`, `crystal`].includes(id));
+      const vegScore = vegKinds >= 2 ? 25 : vegKinds === 1 ? 18 : 0;
+      const proScore = proteinKinds > 0 ? (cleanProteinCount > 0 ? 25 : 20) : otherProtein ? 15 : 0;
+      const carbScore = carbCount > 0 ? (friedCarbCount < carbCount ? 25 : 20) : 0;
+      // Compare seasoning options in this simulation, not the size of the meal.
+      const sodScore = Math.max(5, 25 - broth.penalty - Math.max(0, toppingPenalty));
+      const total100 = vegScore + proScore + carbScore + sodScore;
+      let stars = Math.max(1, Math.min(5, Math.round(total100 / 10) / 2));
+      if (!vegKinds || !(proteinKinds || otherProtein) || !carbCount) stars = Math.min(stars, 3.5);
+
+      let title = stars === 5 ? `滷味營養大師` : stars >= 4 ? `多樣搭配達人` : stars >= 3 ? `風味探索家` : `搭配練習中`;
+      const tags = [], goods = [], warns = [], swaps = [];
+      if (vegKinds) { tags.push({ text: `#蔬菜菇類`, tone: `sage` }); goods.push(`有搭配蔬菜菇類，提供膳食纖維與不同營養素。`); }
+      if (proteinKinds || otherProtein) { tags.push({ text: `#豆蛋肉搭配`, tone: `sage` }); goods.push(`有選擇含蛋白質的食物，蛋白質是生長與修護所需的營養素。`); }
+      if (carbCount) { tags.push({ text: `#主食能量`, tone: `sage` }); goods.push(`有主食或含澱粉食材，提供日常學習與活動需要的能量。`); }
+      if (hasScallion) goods.push(`利用蔥蒜增加香氣，是一種調味方式。`);
+      if (vegKinds < 2) {
+        warns.push(vegKinds ? `試試另一種蔬菜或菇類，增加食物多樣性。` : `這碗還沒有蔬菜菇類，可以加一份喜歡的菜。`);
+        swaps.push({label:`加入另一種蔬菜菇類`,action:`add`,target:state.cart.woodear ? `cabbage` : `woodear`});
+      }
+      if (!proteinKinds && !otherProtein) {
+        warns.push(`這碗缺少豆蛋肉類，試著加入豆干、蛋或其他喜歡的蛋白質食材。`);
+        swaps.push({label:`加入一份豆干`,action:`add`,target:`tofu_firm`});
+      }
+      if (!carbCount) {
+        warns.push(`這碗還沒有主食，若當正餐，記得搭配適合自己的主食份量。`);
+        swaps.push({label:`加入一份蒸煮麵`,action:`add`,target:`noodle_steam`});
+      }
+      if (state.cart.noodle_prince) { warns.push(`油炸麵與非油炸麵的油脂含量不同，都能提供能量，可比較標示。`); swaps.push({label:`比較：王子麵換蒸煮麵`,action:`swap`,from:`noodle_prince`,to:`noodle_steam`}); }
+      if (state.cart.tofu_baiye) { warns.push(`百頁豆腐與豆干的製程、蛋白質與油脂含量不同，可觀察營養數字。`); swaps.push({label:`比較：百頁豆腐換豆干`,action:`swap`,from:`tofu_baiye`,to:`tofu_firm`}); }
+      if (broth.id !== `herbal_light`) { warns.push(`試試只更換滷汁，觀察同一碗食材的估算鈉與油脂差異。`); swaps.push({label:`比較：換成清滷`,action:`broth`,to:`herbal_light`}); }
+      if (hasPickled) { warns.push(`酸菜是醃製食材，鈉含量因配方與份量而異。`); swaps.push({label:`比較：暫時拿掉酸菜`,action:`removeTopping`,target:`pickled`}); }
+      goods.push(`營養數字是模擬值，份量應依飢飽感與活動需求調整；任何單一食材都不決定健康。`);
+
+      return {
+        empty: false,
+        totalItems: totalItems,
+        stars: stars,
+        score100: total100,
+        title: title,
+        tags: tags,
+        kcal: Math.round(kcal),
+        protein: Number(protein.toFixed(1)),
+        fiber: Number(fiber.toFixed(1)),
+        fat: Number(fat.toFixed(1)),
+        sodium: Math.round(sodium),
+        dims: { veg: vegScore, pro: proScore, carb: carbScore, sod: sodScore },
+        goods: goods,
+        warns: warns,
+        swaps: swaps.slice(0, 3)
+      };
+    }
+
+    // Mini SVG icon generator for stall cards
+    function getMiniFoodSvg(food) {
+      if (food.id === `egg`) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="14" cy="14" rx="9" ry="11" fill="var(--egg-white)" stroke="var(--outline)" stroke-width="2"/><circle cx="14" cy="15" r="4.5" fill="var(--egg-yolk)"/></svg>`;
+      }
+      if (food.category === `veg`) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 19 C6 10, 14 5, 22 7 C23 15, 18 22, 9 22 Z" fill="var(--veg-green)" stroke="var(--outline)" stroke-width="2"/><path d="M8 20 L18 10" stroke="var(--veg-pale)" stroke-width="2" stroke-linecap="round"/></svg>`;
+      }
+      if (food.category === `carb`) {
+        return `<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="7" width="18" height="14" rx="4" fill="var(--noodle-gold)" stroke="var(--outline)" stroke-width="2"/><path d="M8 12 Q11 9 14 12 T20 12 M8 17 Q11 14 14 17 T20 17" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+      }
+      if (food.id === `tofu_firm` || food.id === `tofu_frozen` || food.id === `tofu_baiye`) {
+        const fillTok = food.id === `tofu_baiye` ? `var(--egg-white)` : `var(--broth-classic)`;
+        return `<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="7" width="18" height="14" rx="3" fill="${fillTok}" stroke="var(--outline)" stroke-width="2"/><line x1="9" y1="11" x2="19" y2="17" stroke="var(--outline)" stroke-width="1.5" stroke-linecap="round"/><line x1="19" y1="11" x2="9" y2="17" stroke="var(--outline)" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+      }
+      return `<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="var(--data-2)" stroke="var(--outline)" stroke-width="2"/><circle cx="11" cy="12" r="1.5" fill="var(--background)"/><circle cx="16" cy="16" r="1.5" fill="var(--background)"/></svg>`;
+    }
+
+    // Dynamic Bowl SVG Illustration
+    function renderBowlSvg(evalResult) {
+      const svg = document.getElementById(`luwei-bowl-svg`);
+      if (!svg) return;
+      const broth = getBrothById(state.broth);
+      const brothVar = `var(${broth.brothToken})`;
+
+      const pieces = [];
+      const entries = Object.entries(state.cart).filter(function (p) { return p[1] > 0; });
+
+      // Deterministic slot positions inside ellipse (cx=160, cy=122, rx=95, ry=44)
+      const slots = [
+        [120, 112], [185, 108], [155, 132], [105, 130],
+        [205, 128], [148, 102], [176, 138], [130, 142],
+        [92, 116],  [215, 114], [162, 118], [140, 122]
+      ];
+      let slotIdx = 0;
+
+      entries.forEach(function (pair) {
+        const food = getFoodById(pair[0]);
+        const qty = Math.min(pair[1], 3);
+        if (!food) return;
+        for (let i = 0; i < qty; i++) {
+          const pos = slots[slotIdx % slots.length];
+          const x = pos[0];
+          const y = pos[1];
+          slotIdx++;
+          if (food.id === `egg`) {
+            pieces.push(`<g transform="translate(${x}, ${y})"><ellipse rx="16" ry="12" fill="var(--egg-white)" stroke="var(--outline)" stroke-width="2"/><circle cx="2" cy="0" r="6" fill="var(--egg-yolk)"/></g>`);
+          } else if (food.category === `veg`) {
+            pieces.push(`<g transform="translate(${x}, ${y})"><path d="M-16 4 C-14 -12, 8 -14, 18 -2 C12 12, -8 14, -16 4 Z" fill="var(--veg-green)" stroke="var(--outline)" stroke-width="2"/><path d="M-10 3 L10 -2" stroke="var(--veg-pale)" stroke-width="2" stroke-linecap="round"/></g>`);
+          } else if (food.category === `carb`) {
+            pieces.push(`<g transform="translate(${x}, ${y})"><rect x="-18" y="-10" width="36" height="20" rx="8" fill="var(--noodle-gold)" stroke="var(--outline)" stroke-width="2"/><path d="M-12 -3 Q-6 -7 0 -3 T12 -3 M-12 4 Q-6 0 0 4 T12 4" fill="none" stroke="var(--outline)" stroke-width="1.8" stroke-linecap="round"/></g>`);
+          } else if (food.id === `tofu_firm` || food.id === `tofu_frozen` || food.id === `tofu_baiye`) {
+            const fCol = food.id === `tofu_baiye` ? `var(--egg-white)` : `var(--broth-classic)`;
+            pieces.push(`<g transform="translate(${x}, ${y}) rotate(-10)"><rect x="-14" y="-11" width="28" height="22" rx="4" fill="${fCol}" stroke="var(--outline)" stroke-width="2"/></g>`);
+          } else {
+            pieces.push(`<g transform="translate(${x}, ${y})"><circle r="13" fill="var(--data-2)" stroke="var(--outline)" stroke-width="2"/><circle cx="-4" cy="-3" r="2" fill="var(--background)"/><circle cx="4" cy="3" r="2" fill="var(--background)"/></g>`);
+          }
+        }
+      });
+
+      // Scallion dots if selected
+      let scallionMarkup = ``;
+      if (state.toppings.indexOf(`scallion`) !== -1 && !evalResult.empty) {
+        scallionMarkup = `
+          <circle cx="132" cy="118" r="3" fill="var(--veg-pale)" stroke="var(--outline)" stroke-width="1"/>
+          <circle cx="174" cy="116" r="3" fill="var(--veg-pale)" stroke="var(--outline)" stroke-width="1"/>
+          <circle cx="154" cy="136" r="3" fill="var(--veg-pale)" stroke="var(--outline)" stroke-width="1"/>
+          <circle cx="192" cy="126" r="2.8" fill="var(--veg-pale)" stroke="var(--outline)" stroke-width="1"/>
+        `;
+      }
+
+      svg.innerHTML = `
+        <!-- Steam lines -->
+        <path d="M125 46 Q120 34 128 24" fill="none" stroke="var(--outline-variant)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M160 40 Q155 26 163 16" fill="none" stroke="var(--outline-variant)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M195 46 Q190 34 198 24" fill="none" stroke="var(--outline-variant)" stroke-width="2.5" stroke-linecap="round"/>
+
+        <!-- Bowl outer base -->
+        <path d="M46 116 C46 184, 96 206, 160 206 C224 206, 274 184, 274 116 Z" fill="var(--primary)" stroke="var(--outline)" stroke-width="2.5"/>
+        <!-- Bowl rim -->
+        <ellipse cx="160" cy="116" rx="114" ry="52" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>
+        <!-- Broth surface -->
+        <ellipse cx="160" cy="120" rx="102" ry="44" fill="${evalResult.empty ? 'var(--surface-container)' : brothVar}" stroke="var(--outline)" stroke-width="1.8"/>
+
+        <!-- Ingredients inside -->
+        ${pieces.join(``)}
+        ${scallionMarkup}
+
+        <!-- Chopsticks resting on rim -->
+        <line x1="205" y1="62" x2="294" y2="96" stroke="var(--data-4)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="205" y1="62" x2="294" y2="96" stroke="var(--outline)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="198" y1="74" x2="290" y2="112" stroke="var(--data-4)" stroke-width="5" stroke-linecap="round"/>
+        <line x1="198" y1="74" x2="290" y2="112" stroke="var(--outline)" stroke-width="1.5" stroke-linecap="round"/>
+      `;
+    }
+
+    function renderStars(stars) {
+      const container = document.getElementById(`stars-container`);
+      if (!container) return;
+      let html = ``;
+      for (let i = 1; i <= 5; i++) {
+        if (stars >= i) {
+          html += `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+        } else if (stars >= i - 0.5) {
+          html += `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="half-${i}"><rect x="0" y="0" width="12" height="24"/></clipPath></defs><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" stroke-linejoin="round"/><polygon clip-path="url(#half-${i})" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="var(--tertiary)" stroke="var(--outline)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+        } else {
+          html += `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2" stroke-linejoin="round"/></svg>`;
+        }
+      }
+      container.innerHTML = html;
+      container.setAttribute(`aria-label`, `目前星級 ${stars.toFixed(1)} 顆星，滿分 5 顆星`);
+    }
+
+    function renderIngredients() {
+      const grid = document.getElementById(`ingredients-grid`);
+      if (!grid) return;
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = FOODS.filter(function (food) {
+        if (state.category !== `all` && food.category !== state.category) return false;
+        if (state.lightFilter !== `all` && food.light !== state.lightFilter) return false;
+        if (q && food.name.toLowerCase().indexOf(q) === -1 && food.note.toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="margin: 0; font-weight: 700;">找不到符合搜尋條件的食材</p>
+            <button type="button" class="btn-pill-sm" onclick="resetSearchFilters()">顯示全部食材</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(function (food) {
+        const qty = state.cart[food.id] || 0;
+        const selectedCls = qty > 0 ? (food.isTrap ? `is-selected is-trap-item` : `is-selected`) : ``;
+        const lightCls = food.light === `green` ? `traffic-green` : (food.light === `yellow` ? `traffic-yellow` : `traffic-red`);
+        return `
+          <article class="food-card ${selectedCls}">
+            <div class="food-card-top">
+              <div class="food-identity">
+                <span class="food-icon-box">${getMiniFoodSvg(food)}</span>
+                <div>
+                  <h3 class="food-name">${food.name}</h3>
+                  <p class="food-portion">${food.portion}</p>
+                </div>
+              </div>
+              <span class="traffic-badge ${lightCls}">${food.lightLabel}</span>
+            </div>
+
+            <div class="food-macros">
+              <span>${food.kcal} kcal</span>
+              <span>蛋白 ${food.protein}g</span>
+              <span>脂 ${food.fat}g</span>
+              <span>鈉 ${food.sodium}mg</span>
+            </div>
+
+            <p class="food-note">${food.note}</p>
+
+            <div class="stepper">
+              <button type="button" class="stepper-btn" onclick="changeQty('${food.id}', -1)" ${qty === 0 ? `disabled` : ``} aria-label="減少一份${food.name}">−</button>
+              <span class="stepper-count" aria-live="polite">${qty} 份</span>
+              <button type="button" class="stepper-btn is-add" onclick="changeQty('${food.id}', 1)" ${qty >= 4 ? `disabled` : ``} aria-label="夾取一份${food.name}">+</button>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderSeasonings() {
+      const brothGrid = document.getElementById(`broth-grid`);
+      if (brothGrid) {
+        brothGrid.innerHTML = BROTHS.map(function (b) {
+          const active = state.broth === b.id;
+          return `
+            <button type="button" class="broth-btn ${active ? `is-active` : ``}" role="radio" aria-checked="${active}" onclick="selectBroth('${b.id}')">
+              <span class="broth-name">${b.name}</span>
+              <span class="broth-meta">+${b.kcal} kcal · 脂 ${b.fat}g · 鈉 +${b.sodium}mg</span>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      const toppingsRow = document.getElementById(`toppings-row`);
+      if (toppingsRow) {
+        toppingsRow.innerHTML = TOPPINGS.map(function (t) {
+          const active = state.toppings.indexOf(t.id) !== -1;
+          return `
+            <button type="button" class="btn-pill-sm ${active ? `is-active` : ``}" aria-pressed="${active}" onclick="toggleTopping('${t.id}')">
+              <span>${active ? `✓` : `+`} ${t.name}（${t.note}）</span>
+            </button>
+          `;
+        }).join(``);
+      }
+    }
+
+    function renderVerdict() {
+      const res = computeEvaluation();
+      const countEl = document.getElementById(`total-item-count`);
+      if (countEl) countEl.textContent = String(res.totalItems);
+
+      renderStars(res.stars);
+      renderBowlSvg(res);
+
+      const scoreText = document.getElementById(`star-score-text`);
+      const titleEl = document.getElementById(`verdict-heading`);
+      const captionEl = document.getElementById(`bowl-caption`);
+      const tagsEl = document.getElementById(`combo-tags`);
+      const trayEl = document.getElementById(`selected-tray`);
+
+      if (scoreText) scoreText.textContent = res.stars.toFixed(1);
+      if (titleEl) titleEl.textContent = res.title;
+      if (captionEl) {
+        captionEl.textContent = res.empty
+          ? `點選左側「+」把喜歡的滷味夾進碗裡，或點上方關卡快速試玩`
+          : `共 ${res.totalItems} 份食材 · 搭配「${getBrothById(state.broth).name}」`;
+      }
+
+      if (tagsEl) {
+        tagsEl.innerHTML = res.tags.map(function (t) {
+          const cls = t.tone === `sage` ? `chip chip-sage` : (t.tone === `danger` ? `chip chip-danger` : `chip chip-warn`);
+          return `<span class="${cls}">${t.text}</span>`;
+        }).join(``);
+      }
+
+      if (trayEl) {
+        const entries = Object.entries(state.cart).filter(function (p) { return p[1] > 0; });
+        if (entries.length === 0) {
+          trayEl.innerHTML = `<span class="section-sub">目前碗裡空空的</span>`;
+        } else {
+          trayEl.innerHTML = entries.map(function (pair) {
+            const f = getFoodById(pair[0]);
+            if (!f) return ``;
+            return `
+              <span class="tray-pill">
+                <span>${f.name} × ${pair[1]}</span>
+                <button type="button" class="tray-remove" onclick="changeQty('${f.id}', -1)" aria-label="從碗中移除一份${f.name}">×</button>
+              </span>
+            `;
+          }).join(``);
+        }
+      }
+
+      // Macros
+      const kcalEl = document.getElementById(`fig-kcal`);
+      const kcalSub = document.getElementById(`fig-kcal-sub`);
+      const sodEl = document.getElementById(`fig-sodium`);
+      const sodSub = document.getElementById(`fig-sodium-sub`);
+      const proEl = document.getElementById(`fig-protein`);
+      const proSub = document.getElementById(`fig-protein-sub`);
+      const ffEl = document.getElementById(`fig-fiber-fat`);
+      const ffSub = document.getElementById(`fig-fiber-fat-sub`);
+
+      if (kcalEl) { kcalEl.textContent = `${res.kcal} kcal`; kcalEl.className = `figure-val`; }
+      if (kcalSub) kcalSub.textContent = `估算值，不列入星級`;
+      if (sodEl) { sodEl.textContent = `${res.sodium} mg`; sodEl.className = `figure-val`; }
+      if (sodSub) sodSub.textContent = `比較配料與調味的差異`;
+      if (proEl) { proEl.textContent = `${res.protein} g`; proEl.className = `figure-val`; }
+      if (proSub) proSub.textContent = `支持生長與修護`;
+      if (ffEl) ffEl.textContent = `${res.fiber} g / ${res.fat} g`;
+      if (ffSub) ffSub.textContent = `纖維與油脂皆是飲食觀察重點`;
+
+      // Dimensions
+      setDim(`veg`, res.dims.veg);
+      setDim(`pro`, res.dims.pro);
+      setDim(`carb`, res.dims.carb);
+      setDim(`sod`, res.dims.sod);
+
+      // Advice
+      const advEl = document.getElementById(`advice-container`);
+      if (advEl) {
+        if (res.empty) {
+          advEl.innerHTML = `
+            <div class="empty-state">
+              <p style="margin: 0; font-weight: 700;">還沒有夾取任何滷味食材</p>
+              <p style="margin: 0; font-size: var(--label-size);">從左側挑選想吃的蔬菜、豆蛋肉或麵食，系統會提供搭配練習的星級與觀察回饋！</p>
+            </div>
+          `;
+        } else {
+          const itemsHtml = [];
+          res.goods.forEach(function (g) {
+            itemsHtml.push(`<li class="advice-item"><i data-lucide="check-circle-2" class="advice-icon is-good" aria-hidden="true"></i><span>${g}</span></li>`);
+          });
+          res.warns.forEach(function (w) {
+            itemsHtml.push(`<li class="advice-item"><i data-lucide="alert-triangle" class="advice-icon is-warn" aria-hidden="true"></i><span>${w}</span></li>`);
+          });
+          if (itemsHtml.length === 0) {
+            itemsHtml.push(`<li class="advice-item"><i data-lucide="sparkles" class="advice-icon is-good" aria-hidden="true"></i><span>這碗搭配相當四平八穩！試著多補點不同顏色的蔬菜會更接近滿分喔。</span></li>`);
+          }
+          advEl.innerHTML = `<ul class="advice-list">${itemsHtml.join(``)}</ul>`;
+        }
+      }
+
+      // One-Click Upgrades
+      const upBox = document.getElementById(`upgrade-container`);
+      const upActions = document.getElementById(`upgrade-actions`);
+      if (upBox && upActions) {
+        if (!res.empty && res.swaps.length > 0) {
+          upBox.style.display = `grid`;
+          upActions.innerHTML = res.swaps.map(function (sw, idx) {
+            return `<button type="button" class="btn-pill-sm" onclick="applySwap(${idx})">${sw.label}</button>`;
+          }).join(``);
+          window.__currentSwaps = res.swaps;
+        } else {
+          upBox.style.display = `none`;
+          window.__currentSwaps = [];
+        }
+      }
+
+      const saveBtn = document.getElementById(`save-bowl-btn`);
+      if (saveBtn) saveBtn.disabled = res.empty;
+
+      checkAchievements(res);
+      renderBadges();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function setDim(key, val) {
+      const valEl = document.getElementById(`dim-${key}-val`);
+      const barEl = document.getElementById(`dim-${key}-bar`);
+      if (valEl) valEl.textContent = `${val} / 25`;
+      if (barEl) barEl.style.width = `${Math.round((val / 25) * 100)}%`;
+    }
+
+    function checkAchievements(res) {
+      if (res.empty) return;
+      const unlocked = new Set(state.unlockedBadges);
+      const entries = Object.entries(state.cart).filter(function (p) { return p[1] > 0; });
+      const foods = entries.map(([id]) => getFoodById(id)).filter(Boolean);
+      const vegKinds = foods.filter(f => f.isVeg).length;
+      const proKinds = foods.filter(f => f.category === `protein`).length;
+      if (res.stars >= 5) unlocked.add(`master5`);
+      if (vegKinds >= 2) unlocked.add(`fiber_hero`);
+      if (proKinds >= 2) unlocked.add(`protein_pro`);
+      if (foods.length >= 5 && vegKinds && proKinds && foods.some(f => f.isCarb)) unlocked.add(`trap_free`);
+      if (new Set(state.history.map(r => r.broth)).size >= 2) unlocked.add(`sodium_alert`);
+      if (state.history.length >= 3) unlocked.add(`collector`);
+      const nextArr = Array.from(unlocked);
+      if (nextArr.length !== state.unlockedBadges.length) {
+        state.unlockedBadges = nextArr;
+      }
+    }
+
+    function renderBadges() {
+      const grid = document.getElementById(`badges-grid`);
+      const countEl = document.getElementById(`badge-count`);
+      if (countEl) countEl.textContent = String(state.unlockedBadges.length);
+      if (!grid) return;
+
+      grid.innerHTML = ACHIEVEMENTS.map(function (b) {
+        const isUnlocked = state.unlockedBadges.indexOf(b.id) !== -1;
+        return `
+          <div class="badge-card ${isUnlocked ? `is-unlocked` : ``}">
+            <span class="badge-name">${isUnlocked ? `★ ` : ``}${b.name}</span>
+            <span class="badge-desc">${b.desc}</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function renderHistory() {
+      const list = document.getElementById(`history-list`);
+      if (!list) return;
+      if (state.history.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <p style="margin: 0; font-weight: 700;">尚未登記任何滷味成績單</p>
+            <p style="margin: 0; font-size: var(--label-size);">完成你的搭配後，按下「登記這碗成績單」就能存進這裡比較不同搭配！</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.history.map(function (rec, idx) {
+        return `
+          <div class="history-card">
+            <div class="history-meta">
+              <span class="history-title">${rec.stars.toFixed(1)} ★ · ${rec.title}</span>
+              <span class="history-sub">${rec.summary}（${rec.kcal} kcal · 鈉 ${rec.sodium} mg）</span>
+            </div>
+            <button type="button" class="btn-pill-sm" onclick="loadHistoryBowl(${idx})">重新載入</button>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    // Event Handlers (hoisted function declarations)
+    function setCategory(cat, btn) {
+      state.category = cat;
+      const buttons = document.querySelectorAll(`.filter-row [data-cat]`);
+      buttons.forEach(function (el) { el.classList.remove(`is-active`); });
+      if (btn) btn.classList.add(`is-active`);
+      renderIngredients();
+    }
+
+    function onSearchInput(val) {
+      state.search = val;
+      renderIngredients();
+    }
+
+    function onLightChange(val) {
+      state.lightFilter = val;
+      renderIngredients();
+    }
+
+    function resetSearchFilters() {
+      state.search = ``;
+      state.lightFilter = `all`;
+      state.category = `all`;
+      const sInput = document.getElementById(`food-search`);
+      const lSelect = document.getElementById(`light-filter`);
+      if (sInput) sInput.value = ``;
+      if (lSelect) lSelect.value = `all`;
+      const buttons = document.querySelectorAll(`.filter-row [data-cat]`);
+      buttons.forEach(function (el) {
+        el.classList.toggle(`is-active`, el.dataset.cat === `all`);
+      });
+      renderIngredients();
+    }
+
+    function changeQty(id, delta) {
+      const curr = state.cart[id] || 0;
+      const next = Math.max(0, Math.min(4, curr + delta));
+      if (next === 0) delete state.cart[id];
+      else state.cart[id] = next;
+      clearPresetHighlights();
+      renderIngredients();
+      renderVerdict();
+      persistState();
+    }
+
+    function selectBroth(id) {
+      state.broth = id;
+      clearPresetHighlights();
+      renderSeasonings();
+      renderVerdict();
+      persistState();
+    }
+
+    function toggleTopping(id) {
+      const idx = state.toppings.indexOf(id);
+      if (idx === -1) state.toppings.push(id);
+      else state.toppings.splice(idx, 1);
+      clearPresetHighlights();
+      renderSeasonings();
+      renderVerdict();
+      persistState();
+    }
+
+    function applySwap(idx) {
+      const swaps = window.__currentSwaps || [];
+      const sw = swaps[idx];
+      if (!sw) return;
+
+      if (sw.action === `add`) {
+        state.cart[sw.target] = Math.min(4, (state.cart[sw.target] || 0) + 1);
+      } else if (sw.action === `swap`) {
+        const prevQty = state.cart[sw.from] || 1;
+        const moved = Math.min(prevQty, 4 - (state.cart[sw.to] || 0));
+        if (moved <= 0) { showStatus(`此食材已達遊戲操作上限，可自行調整。`); return; }
+        if (moved === prevQty) delete state.cart[sw.from]; else state.cart[sw.from] = prevQty - moved;
+        state.cart[sw.to] = (state.cart[sw.to] || 0) + moved;
+      } else if (sw.action === `broth`) {
+        state.broth = sw.to;
+      } else if (sw.action === `removeTopping`) {
+        const tIdx = state.toppings.indexOf(sw.target);
+        if (tIdx !== -1) state.toppings.splice(tIdx, 1);
+      }
+
+      clearPresetHighlights();
+      showStatus(`已套用搭配調整！觀察營養與星級變化`);
+      renderIngredients();
+      renderSeasonings();
+      renderVerdict();
+      persistState();
+    }
+
+    function clearPresetHighlights() {
+      document.querySelectorAll(`.quest-bar .btn-pill-sm`).forEach(function (el) {
+        el.classList.remove(`is-active`);
+      });
+    }
+
+    function loadPreset(key, btn) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      state.cart = Object.assign({}, preset.cart);
+      state.broth = preset.broth;
+      state.toppings = preset.toppings.slice();
+      clearPresetHighlights();
+      if (btn) btn.classList.add(`is-active`);
+      showStatus(`已載入「${preset.label}」`);
+      renderIngredients();
+      renderSeasonings();
+      renderVerdict();
+      persistState();
+    }
+
+    function clearBowl(btn) {
+      state.cart = {};
+      state.broth = `herbal_light`;
+      state.toppings = [];
+      clearPresetHighlights();
+      const emptyBtn = document.getElementById(`preset-empty`);
+      if (emptyBtn) emptyBtn.classList.add(`is-active`);
+      if (btn && btn.id === `reset-bowl-btn`) {
+        showStatus(`已清空滷味碗，請重新夾取`);
+      }
+      renderIngredients();
+      renderSeasonings();
+      renderVerdict();
+      persistState();
+    }
+
+    function saveCurrentBowl() {
+      const res = computeEvaluation();
+      if (res.empty) return;
+
+      const entries = Object.entries(state.cart).filter(function (p) { return p[1] > 0; });
+      const names = entries.slice(0, 4).map(function (pair) {
+        const f = getFoodById(pair[0]);
+        return f ? `${f.name}${pair[1] > 1 ? `×${pair[1]}` : ``}` : ``;
+      });
+      if (entries.length > 4) names.push(`等 ${entries.length} 樣`);
+
+      const record = {
+        stars: res.stars,
+        title: res.title,
+        kcal: res.kcal,
+        sodium: res.sodium,
+        summary: names.join(`、`),
+        cart: Object.assign({}, state.cart),
+        broth: state.broth,
+        toppings: state.toppings.slice()
+      };
+
+      state.history.unshift(record);
+      if (state.history.length > 8) state.history = state.history.slice(0, 8);
+      checkAchievements(res);
+      renderBadges();
+      renderHistory();
+      showStatus(persistState() ? `已登記！本機目前累積 ${state.history.length} 筆成績單` : `本次已登記，但瀏覽器不允許本機儲存。`);
+    }
+
+    function loadHistoryBowl(idx) {
+      const rec = state.history[idx];
+      if (!rec) return;
+      state.cart = Object.assign({}, rec.cart);
+      state.broth = rec.broth;
+      state.toppings = rec.toppings.slice();
+      clearPresetHighlights();
+      showStatus(`已載入紀錄中的「${rec.title}」`);
+      renderIngredients();
+      renderSeasonings();
+      renderVerdict();
+      persistState();
+    }
+
+    function clearHistory(btn) {
+      if (state.history.length === 0) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `再點一次確認清除`;
+        setTimeout(function () {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `清除紀錄`;
+          }
+        }, 3000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `清除紀錄`;
+      state.history = [];
+      renderHistory();
+      persistState();
+      showStatus(`已清除歷史成績單`);
+    }
+
+    let statusTimer = null;
+    function showStatus(msg) {
+      const el = document.getElementById(`action-status`);
+      if (!el) return;
+      el.textContent = msg;
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(function () {
+        if (el) el.textContent = ``;
+      }, 3000);
+    }
+
+    const STORAGE_KEY = `luwei-nutrition-v2`;
+    function cleanSelection(input) {
+      const cart = {};
+      for (const food of FOODS) {
+        const qty = Number(input?.cart?.[food.id]);
+        if (Number.isInteger(qty) && qty > 0 && qty <= 4) cart[food.id] = qty;
+      }
+      return {cart, broth: BROTHS.some(b => b.id === input?.broth) ? input.broth : BROTHS[0].id,
+        toppings: TOPPINGS.filter(t => Array.isArray(input?.toppings) && input.toppings.includes(t.id)).map(t => t.id)};
+    }
+    function persistState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({cart:state.cart, broth:state.broth,
+        toppings:state.toppings, history:state.history, unlockedBadges:state.unlockedBadges})); return true; }
+      catch (e) { return false; }
+    }
+    function restoreState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved || typeof saved !== 'object') return;
+        const selection = cleanSelection(saved);
+        state.unlockedBadges = ACHIEVEMENTS.filter(b => Array.isArray(saved.unlockedBadges) && saved.unlockedBadges.includes(b.id)).map(b => b.id);
+        state.history = (Array.isArray(saved.history) ? saved.history.slice(0,8) : []).map(raw => {
+          const snapshot = cleanSelection(raw);
+          Object.assign(state, snapshot);
+          const res = computeEvaluation();
+          if (res.empty) return null;
+          const names = Object.entries(snapshot.cart).map(([id,qty]) => getFoodById(id).name + (qty > 1 ? '×'+qty : ''));
+          return {...snapshot, stars:res.stars, title:res.title, kcal:res.kcal, sodium:res.sodium, summary:names.join('、')};
+        }).filter(Boolean);
+        Object.assign(state, selection);
+        clearPresetHighlights();
+      } catch(e) {}
+    }
+    function initApp() {
+      restoreState();
+      renderIngredients(); renderSeasonings(); renderVerdict(); renderHistory();
+      if (!persistState()) showStatus(`瀏覽器不允許本機儲存，本次可玩但重新整理後可能遺失紀錄。`);
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
